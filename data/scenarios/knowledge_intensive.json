@@ -1,0 +1,97 @@
+{
+    "description": "Knowledge-intensive emergency: a multi-vehicle crash with trapped casualties, a fuel leak and hazardous materials, and a large fire in an occupied high-rise with a gas leak and structural collapse. Many rules interact to set the priority and requirements, and there are enough responders to cover every role.",
+    "responders": {
+        "ALS Ambulance 1": {
+            "location": "Mater Hospital",
+            "vehicle_class": "als_ambulance",
+            "available": true
+        },
+        "ALS Ambulance 2": {
+            "location": "St James's Hospital",
+            "vehicle_class": "als_ambulance",
+            "available": true
+        },
+        "BLS Ambulance 1": {
+            "location": "Ambulance Base North",
+            "vehicle_class": "bls_ambulance",
+            "available": true
+        },
+        "Fire Engine 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "fire_engine",
+            "available": true
+        },
+        "Fire Engine 2": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "fire_engine",
+            "available": true
+        },
+        "Fire Engine 3": {
+            "location": "St James's Hospital",
+            "vehicle_class": "fire_engine",
+            "available": true
+        },
+        "Aerial Ladder 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "aerial_ladder",
+            "available": true
+        },
+        "Rescue Tender 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "rescue_tender",
+            "available": true
+        },
+        "Rescue Tender 2": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "rescue_tender",
+            "available": true
+        },
+        "Rescue Tender 3": {
+            "location": "St James's Hospital",
+            "vehicle_class": "rescue_tender",
+            "available": true
+        }
+    },
+    "incidents": {
+        "Incident 1": {
+            "location": "Incident 1 - Smithfield",
+            "report": {
+                "incident_type": "collision",
+                "casualties": 3,
+                "symptoms": [
+                    "severe_bleeding",
+                    "unconscious",
+                    "fracture"
+                ],
+                "trapped": 2,
+                "hazards": [
+                    "fuel_leak",
+                    "hazmat"
+                ],
+                "road_blocked": true,
+                "vehicles_involved": 3
+            }
+        },
+        "Incident 2": {
+            "location": "Incident 3 - Rathmines",
+            "report": {
+                "incident_type": "fire",
+                "casualties": 2,
+                "symptoms": [
+                    "burns",
+                    "breathing_difficulty"
+                ],
+                "trapped": 1,
+                "hazards": [
+                    "gas_leak",
+                    "structural_collapse",
+                    "smoke"
+                ],
+                "building_type": "high_rise",
+                "occupied": true,
+                "fire_size": "large"
+            }
+        }
+    },
+    "closed_roads": []
+}
