@@ -204,7 +204,8 @@ class IncidentAssessment:
             "rules_fired": self.rules_fired(),
             "explanation": self.explain()
         }
-        
+
+
 class EmergencyKnowledgeBase:
     def __init__(self, rules=None):
         if rules is None:
@@ -271,13 +272,13 @@ class EmergencyKnowledgeBase:
         incident_id = report.incident_id
         engine = InferenceEngine(self.rules)
 
-        #1. derive incident facts and priority candidates
+        # Phase 1: derive incident facts and priority candidates
         engine.assert_facts(report.to_facts())
         engine.run()
 
         priority = self.resolve_priority(engine, incident_id)
 
-        #2. derive priority-dependent requirements
+        # Phase 2: derive priority-dependent requirements
         engine.run()
 
         requirements, superseded = self.extract_requirements(
@@ -302,3 +303,24 @@ class EmergencyKnowledgeBase:
             engine,
             superseded
         )
+
+    def assess_all(self, reports):
+        results = []
+
+        for report in reports:
+            results.append(self.assess(report))
+
+        return results
+
+    def prioritise(self, assessments):
+        return sort_by_priority(assessments)
+
+
+def sort_by_priority(assessments):
+    return sorted(
+        assessments,
+        key=lambda assessment: (
+            -assessment.priority_rank,
+            assessment.incident_id
+        )
+    )
