@@ -370,7 +370,7 @@ def plot_dispatch(dispatch_table, path):
     axis.set_xlabel("Scenario")
     axis.set_ylabel("Weighted travel time")
     axis.tick_params(axis="x", rotation=0)
-    axis.legend(loc="lower right")
+    axis.legend(loc="upper left")
 
     plt.tight_layout()
     plt.savefig(path)
