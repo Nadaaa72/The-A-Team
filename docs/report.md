@@ -700,7 +700,7 @@ Overall the system did what we set out to do. All the components work together, 
 | Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
 | Monike Ozeias Santos | Pathfinding & Search | To be completed by Monike |
 | Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
-| Nada Abassi | Simulation & Evaluation | To be completed by Nada |
+| Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
 | Hania Amear | Dashboard & System Integration | To be completed by Hania |
 
 <!-- State actual completed work, important source/test files and integration contributions. Keep the contribution statement consistent with README. The individual 500–750 word reflection is a separate submission, not this section. -->
