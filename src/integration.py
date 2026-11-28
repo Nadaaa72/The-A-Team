@@ -76,18 +76,47 @@ def run_pipeline(
 
 if __name__ == "__main__":
 
-    results = run_pipeline()
+    scenarios = [
+        "normal",
+        "shortage",
+        "specialist",
+        "road_closure"
+    ]
 
-    print("\nINCIDENT ASSESSMENTS")
+    for scenario in scenarios:
 
-    for assessment in results["assessments"]:
-        print(assessment.to_dict())
+        print(f"\n{'=' * 50}")
+        print(f"SCENARIO: {scenario.upper()}")
+        print("=" * 50)
 
-    print("\nTRAVEL TIMES")
-    print(results["travel_times"])
+        results = run_pipeline(scenario)
 
-    print("\nDISPATCH ASSIGNMENTS")
-    print(results["dispatch"]["assignments"])
+        metrics = results["dispatch"]["metrics"]
 
-    print("\nMETRICS")
-    print(results["dispatch"]["metrics"])
+        print("Total requirements:",
+              metrics["total_requirements"])
+
+        print("Assigned requirements:",
+              metrics["assigned_requirements"])
+
+        print("Unassigned requirements:",
+              metrics["unassigned_requirements"])
+
+        print("Total travel time:",
+              metrics["total_travel_time"])
+
+        print("Nodes explored:",
+              metrics["nodes_explored"])
+
+        print("Optimal:",
+              metrics["optimal"])
+
+        print("\nASSIGNMENTS")
+
+        for assignment in results["dispatch"]["assignments"]:
+            print(
+                assignment["incident_id"],
+                "|", assignment["capability"],
+                "|", assignment["responder_id"],
+                "|", assignment["status"]
+            )
