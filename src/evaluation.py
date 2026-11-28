@@ -1,0 +1,272 @@
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from src.algorithm_comparison import compare_algorithms, calculate_averages
+from src.knowledge_base import EmergencyKnowledgeBase
+from src.knowledge_graph import build_dispatch_ontology
+from src.ontology import PRIORITY_RANK
+from src.travel_matrix import calculate_travel_matrix
+from src.simulation import (
+    list_scenarios,
+    load_scenario,
+    create_scenario_graph,
+    make_reports,
+    responder_locations,
+    incident_locations,
+    available_responders
+)
+
+
+# Folder where the charts and result tables are saved
+RESULTS_FOLDER = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "assets",
+    "evaluation"
+)
+
+
+def evaluate_routing(name, iterations=20):
+    """
+    Compare A* and Dijkstra on every responder-to-incident journey
+    in a scenario.
+    """
+
+    scenario = load_scenario(name)
+    graph = create_scenario_graph(scenario)
+
+    results = compare_algorithms(
+        graph,
+        responder_locations(scenario["responders"]),
+        incident_locations(scenario["incidents"]),
+        iterations
+    )
+
+    averages = calculate_averages(results)
+
+    rows = []
+
+    for algorithm, values in averages.items():
+        rows.append({
+            "scenario": name,
+            "algorithm": algorithm,
+            "average_nodes_explored": round(values["average_nodes_explored"], 2),
+            "average_time_ms": round(values["average_execution_time_ms"], 4)
+        })
+
+    return rows
+
+
+def evaluate_road_closure(normal_name="normal", closure_name="road_closure"):
+    """
+    Compare travel times before and after a road is closed.
+
+    Returns one row for every journey whose travel time changed.
+    """
+
+    normal = load_scenario(normal_name)
+    closure = load_scenario(closure_name)
+
+    before = calculate_travel_matrix(
+        create_scenario_graph(normal),
+        responder_locations(normal["responders"]),
+        incident_locations(normal["incidents"])
+    )
+
+    after = calculate_travel_matrix(
+        create_scenario_graph(closure),
+        responder_locations(closure["responders"]),
+        incident_locations(closure["incidents"])
+    )
+
+    rows = []
+
+    for responder_id in before:
+        for incident_id in before[responder_id]:
+            old_time = before[responder_id][incident_id]
+            new_time = after[responder_id][incident_id]
+
+            if old_time != new_time:
+                rows.append({
+                    "responder": responder_id,
+                    "incident": incident_id,
+                    "before_minutes": old_time,
+                    "after_minutes": new_time,
+                    "extra_minutes": new_time - old_time
+                })
+
+    return rows
+
+
+def evaluate_demand(name):
+    """
+    Compare how many of each capability the incidents need
+    with how many available responders can provide it.
+
+    A shortage means the CSP cannot cover every requirement.
+    """
+
+    scenario = load_scenario(name)
+    knowledge_base = EmergencyKnowledgeBase()
+    ontology = build_dispatch_ontology()
+
+    # Capabilities needed by the incidents
+    needed = {}
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+
+        for capability, count in assessment.capability_counts().items():
+            needed[capability] = needed.get(capability, 0) + count
+
+    # Capabilities the available responders can provide
+    supply = {}
+
+    for details in available_responders(scenario["responders"]).values():
+        for capability in ontology.capabilities_of_class(details["vehicle_class"]):
+            supply[capability] = supply.get(capability, 0) + 1
+
+    rows = []
+
+    for capability in sorted(needed):
+        rows.append({
+            "scenario": name,
+            "capability": capability,
+            "needed": needed[capability],
+            "responders_able": supply.get(capability, 0),
+            "shortage": needed[capability] > supply.get(capability, 0)
+        })
+
+    # One responder can only fill one role, so also compare the totals
+    total_needed = sum(needed.values())
+    total_responders = len(available_responders(scenario["responders"]))
+
+    rows.append({
+        "scenario": name,
+        "capability": "all roles",
+        "needed": total_needed,
+        "responders_able": total_responders,
+        "shortage": total_needed > total_responders
+    })
+
+    return rows
+
+
+def evaluate_priorities(name):
+    """
+    Return the priority and target response time the knowledge base
+    gives each incident in a scenario.
+    """
+
+    scenario = load_scenario(name)
+    knowledge_base = EmergencyKnowledgeBase()
+
+    rows = []
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+
+        rows.append({
+            "scenario": name,
+            "incident": assessment.incident_id,
+            "type": report.incident_type,
+            "priority": assessment.priority,
+            "target_minutes": assessment.target_response_minutes,
+            "roles_needed": len(assessment.requirements)
+        })
+
+    # Most urgent incidents first
+    rows.sort(key=lambda row: PRIORITY_RANK[row["priority"]], reverse=True)
+
+    return rows
+
+
+def plot_routing(routing_table, path):
+    """
+    Bar chart of average nodes explored by A* and Dijkstra per scenario.
+    """
+
+    table = routing_table.pivot(
+        index="scenario",
+        columns="algorithm",
+        values="average_nodes_explored"
+    )
+
+    axis = table.plot(kind="bar", figsize=(8, 5))
+    axis.set_title("Average nodes explored: A* vs Dijkstra")
+    axis.set_xlabel("Scenario")
+    axis.set_ylabel("Average nodes explored")
+    axis.tick_params(axis="x", rotation=0)
+    axis.legend(loc="lower right")
+
+    plt.tight_layout()
+    plt.savefig(path)
+    plt.close()
+
+
+def plot_demand(demand_table, path):
+    """
+    Bar chart of capabilities needed vs responders able to provide them.
+    """
+
+    table = demand_table.copy()
+    table["label"] = table["scenario"] + "\n" + table["capability"]
+
+    axis = table.plot(
+        x="label",
+        y=["needed", "responders_able"],
+        kind="bar",
+        figsize=(11, 5)
+    )
+    axis.set_title("Capabilities needed vs responders able to provide them")
+    axis.set_xlabel("")
+    axis.set_ylabel("Count")
+    axis.tick_params(axis="x", rotation=0, labelsize=7)
+
+    plt.tight_layout()
+    plt.savefig(path)
+    plt.close()
+
+
+def run_evaluation():
+    """
+    Run every evaluation, print the results and save tables and charts.
+    """
+
+    os.makedirs(RESULTS_FOLDER, exist_ok=True)
+
+    routing_rows = []
+    demand_rows = []
+    priority_rows = []
+
+    for name in list_scenarios():
+        routing_rows += evaluate_routing(name)
+        demand_rows += evaluate_demand(name)
+        priority_rows += evaluate_priorities(name)
+
+    tables = {
+        "routing": pd.DataFrame(routing_rows),
+        "road_closure": pd.DataFrame(evaluate_road_closure()),
+        "demand": pd.DataFrame(demand_rows),
+        "priorities": pd.DataFrame(priority_rows)
+    }
+
+    for table_name, table in tables.items():
+        print(f"\n=== {table_name} ===")
+        print(table.to_string(index=False))
+
+        table.to_csv(os.path.join(RESULTS_FOLDER, table_name + ".csv"), index=False)
+
+    plot_routing(tables["routing"], os.path.join(RESULTS_FOLDER, "routing.png"))
+    plot_demand(tables["demand"], os.path.join(RESULTS_FOLDER, "demand.png"))
+
+    print(f"\nResults saved to {RESULTS_FOLDER}")
+
+    return tables
+
+
+if __name__ == "__main__":
+    run_evaluation()
