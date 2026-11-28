@@ -11,7 +11,9 @@ from src.evaluation import (
     evaluate_priorities,
     evaluate_dispatch,
     evaluate_random_dispatch,
-    prepare_dispatch_inputs
+    prepare_dispatch_inputs,
+    evaluate_assignments,
+    inference_trace
 )
 
 
@@ -24,7 +26,7 @@ def find_row(rows, capability):
     return None
 
 
-@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure"])
+@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure", "competing_resources", "knowledge_intensive"])
 def test_routing_returns_both_algorithms(name):
     rows = evaluate_routing(name, iterations=1)
 
@@ -108,7 +110,7 @@ def test_priorities_include_every_incident():
     assert incidents == ["Incident 1", "Incident 2", "Incident 3", "Incident 4", "Incident 5"]
 
 
-@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure"])
+@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure", "competing_resources", "knowledge_intensive"])
 def test_dispatch_runs_all_algorithms(name):
     rows = evaluate_dispatch(name)
 
@@ -117,7 +119,7 @@ def test_dispatch_runs_all_algorithms(name):
     assert algorithms == ["csp", "backtracking", "greedy"]
 
 
-@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure"])
+@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure", "competing_resources", "knowledge_intensive"])
 def test_no_responder_is_double_booked(name):
     for row in evaluate_dispatch(name):
         assert row["double_bookings"] == 0
@@ -164,3 +166,86 @@ def test_csp_is_never_worse_than_greedy_on_random_scenarios():
         assert row["winner"] != "greedy better"
         assert row["csp_double_bookings"] == 0
         assert row["greedy_double_bookings"] == 0
+
+
+def get_algorithm_row(rows, algorithm):
+    # Return the result row for one algorithm
+    for row in rows:
+        if row["algorithm"] == algorithm:
+            return row
+
+    return None
+
+
+def test_competing_resources_csp_beats_greedy():
+    rows = evaluate_dispatch("competing_resources")
+
+    csp = get_algorithm_row(rows, "csp")
+    greedy = get_algorithm_row(rows, "greedy")
+
+    assert csp["roles_assigned"] == 3
+    assert greedy["roles_assigned"] == 2
+    assert csp["score"] < greedy["score"]
+
+
+def test_competing_resources_greedy_sends_ladder_to_wrong_fire():
+    scenario = load_scenario("competing_resources")
+    assessments, responders, travel_times = prepare_dispatch_inputs(scenario)
+
+    csp = dispatch(assessments, responders, travel_times, algorithm="csp")
+    greedy = dispatch(assessments, responders, travel_times, algorithm="greedy")
+
+    csp_ladder = {}
+    greedy_ladder = {}
+
+    for item in csp["assignments"]:
+        csp_ladder[item["role_id"]] = item["responder_id"]
+
+    for item in greedy["assignments"]:
+        greedy_ladder[item["role_id"]] = item["responder_id"]
+
+    # Greedy uses the ladder at the closest fire, so the high-rise gets no ladder
+    assert greedy_ladder["Incident 1:fire_suppression#1"] == "Aerial Ladder 1"
+    assert greedy_ladder["Incident 2:aerial#1"] is None
+
+    # CSP keeps the ladder for the high-rise fire
+    assert csp_ladder["Incident 2:aerial#1"] == "Aerial Ladder 1"
+
+
+def test_knowledge_intensive_csp_covers_every_critical_role():
+    rows = evaluate_dispatch("knowledge_intensive")
+
+    csp = get_algorithm_row(rows, "csp")
+    greedy = get_algorithm_row(rows, "greedy")
+
+    assert csp["roles_assigned"] == csp["roles_needed"]
+    assert csp["critical_roles_unmet"] == 0
+    assert greedy["critical_roles_unmet"] == 1
+
+
+def test_assignments_include_unmet_roles():
+    rows = evaluate_assignments("competing_resources")
+
+    greedy_unmet = []
+
+    for row in rows:
+        if row["algorithm"] == "greedy" and row["status"] == "unassigned":
+            greedy_unmet.append(row["role_id"])
+
+    assert greedy_unmet == ["Incident 2:aerial#1"]
+
+
+def test_assignments_cover_every_algorithm_and_role():
+    rows = evaluate_assignments("competing_resources")
+
+    # 3 roles for each of the 3 algorithms
+    assert len(rows) == 9
+
+
+def test_inference_trace_shows_reasoning():
+    trace = inference_trace("knowledge_intensive")
+
+    assert "Priority: Critical" in trace
+    assert "Rules fired" in trace
+    assert "Round 1" in trace
+    assert "replaced: an ALS unit also provides BLS capability" in trace

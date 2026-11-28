@@ -2,12 +2,12 @@
 
 ## Dublin Emergency Response AI System
 
-**Module:** AINL3001 - Knowledg-Driven Artificial Intelligence  
+**Module:** AINL3001 - Knowledge-Driven Artificial Intelligence  
 **Programme:** BSc Data Science and Artificial Intelligence (TU850/3)  
 **Lecturer:** Dr. Bianca Schoen-Phelan  
 **Institution:** Technological University Dublin  
 **Academic Year:** 2026-2027  
-**Team:** The A-Team  
+**Team:** The A-Team
 
 ---
 
@@ -32,7 +32,7 @@
 5. [Pathfinding and Search](#5-pathfinding-and-search)
 6. [CSP and Dispatch Optimisation](#6-csp-and-dispatch-optimisation)
 7. [Simulation and Scenarios](#7-simulation-and-scenarios)
-8. [Dashboard and System Integration](#8-dashboard-and-system-integration)
+8. [System Integration and Dashboard](#8-system-integration-and-dashboard)
 9. [Evaluation and Testing](#9-evaluation-and-testing)
 10. [Limitations and Future Improvements](#10-limitations-and-future-improvements)
 11. [Conclusion](#11-conclusion)
@@ -42,100 +42,145 @@
 
 ---
 
+> **Draft writing guidance - remove this note and the word-count targets before final submission.** Aim for approximately 4,950-6,850 words across the whole report, excluding references, front matter, tables, diagrams and code examples. These are flexible team planning targets, not a word limit in the assignment brief. Write only what is needed to explain and evidence the implementation. Use actual results, cite sources used, and distinguish implemented features from planned improvements. The suggested leads should coordinate shared sections and obtain team approval. Comments beneath headings are editing prompts and do not render on GitHub.
+
 ## 1. Introduction
 
-**Contributors:** All team members
+**Contributors:** everyonne 
+**Suggested length:** 350-450 words total
 
 ### 1.1 Problem Background
 
-<!-- Describe the emergency response problem and why coordinated dispatch is important. -->
+<!-- Introduce the problem of coordinating multiple incidents and limited emergency responders. Explain why this is a knowledge-driven AI problem rather than simply a route-finding task. -->
 
 ### 1.2 Project Aim and Objectives
 
-<!-- Explain what the system is intended to achieve. -->
+<!-- State the central aim and measurable objectives: infer priorities and requirements, calculate routes, allocate eligible responders and explain decisions. -->
 
 ### 1.3 Project Scope and Minimum Viable Product
 
-<!-- Define the final scope, assumptions and educational simulation context. -->
+<!-- Describe the final educational simulation, supported incident types, synthetic data and simplified road network. Identify excluded features such as live traffic and operational emergency advice. Distinguish scenario recalculation from continuous dynamic replanning. -->
 
-### 1.4 Knowledge-Driven AI Approach
+### 1.4 Justification of AI Techniques
 
-<!-- Explain why symbolic reasoning, search and CSP were selected. -->
+<!-- Briefly explain why symbolic reasoning, informed search and constraint optimisation are appropriate and how they complement one another. Leave algorithm details to Sections 4–6. -->
+
+### 1.5 Response to Proposal Feedback
+
+<!-- Use Bianca's exact feedback from Brightspace to create a concise table: concern | change made | implementation evidence or report section. Address scope, depth of knowledge representation, justification for CSP and technical integration responsibilities. Do not invent quotations or claim unverified changes. Link the original and revised proposal if available. -->
 
 ---
 
 ## 2. AI Problem Formulation
 
-**Contributors:** All team members
+**Contributors:** everyone 
+**Suggested length:** 350-500 words total
 
-### 2.1 Problem Definition
+### 2.1 Formal Problem Definition
 
-### 2.2 State Representation
+<!-- Define inputs, decisions and desired outputs for the system. Specify the sets of incidents, responders, resource requirements and weighted road network. -->
 
-### 2.3 Initial State
+### 2.2 AIMA-Inspired Problem Formulation
 
-### 2.4 Actions and Transition Model
+<!-- Use a concise table comparing knowledge reasoning, pathfinding and dispatch. Explicitly identify initial state, state representation, actions, transition model, goal condition and cost/objective where applicable. Explain which components derive facts, which find paths and which optimise assignments. -->
 
-### 2.5 Goal Conditions
+### 2.3 Knowledge Reasoning Formulation
 
-### 2.6 Constraints and Assumptions
+<!-- Richard: describe initial incident facts, rule firing, derived facts, priority conflict resolution, termination and the reasoning goal. -->
 
-### 2.7 Optimisation Objectives
+### 2.4 Pathfinding Formulation
 
-<!-- Follow the AIMA-inspired problem formulation specified in the assignment brief. -->
+<!-- Monike: describe locations as states, road traversals as actions, destination as goal and accumulated edge weights as path cost. -->
+
+### 2.5 Constraint Optimisation Formulation
+
+<!-- Lea: describe partial assignments as states, assignment of an eligible responder or None as actions, and a complete feasible decision as the goal. Explain why the best goal state is selected using an objective function. -->
+
+### 2.6 Hard Constraints and Optimisation Objectives
+
+<!-- Distinguish feasibility from preferences. Explain availability, capability, reachability and unique allocation; then describe priority-ordered unmet requirements and weighted travel time. Refer to Section 6 for the exact objective. -->
+
+### 2.7 System Assumptions
+
+<!-- Document simulated data, static inputs during a dispatch calculation, resource limits and any assumptions about graph weights and response targets. -->
 
 ---
 
 ## 3. System Architecture
 
 **Lead contributor:** Hania Amear  
-**Supporting contributors:** All team members
+**Supporting contributors:** All team members  
+**Suggested length:** 250-350 words total
 
 ### 3.1 Architecture Overview
 
-<!-- Insert the overall system architecture diagram. -->
+<!-- Insert a Mermaid diagram or original diagram of the implemented pipeline: simulation feeds knowledge reasoning and routing; inferred requirements, responder details and travel matrix feed dispatch; results feed the interface and evaluation. Verify the diagram against final code. -->
 
-### 3.2 System Components
+### 3.2 System Components and Responsibilities
 
-### 3.3 Data Flow
+<!-- Use a concise table of components, source files, AI techniques and responsibilities. -->
 
-### 3.4 Component Dependencies and Interfaces
+### 3.3 Data Flow and Component Interfaces
 
-### 3.5 Technologies and Repository Structure
+<!-- Describe concrete inputs and outputs, including incident assessments, capability requirements, responder locations, travel matrix indexing and dispatch results. Explain how integration works, not just how files are organised. -->
+
+### 3.4 Technologies and Repository Structure
+
+<!-- List actual dependencies and relevant directories. Link to README for detailed installation and run instructions. -->
 
 ---
 
 ## 4. Knowledge Representation and Reasoning
 
-**Contributor:** Richard Taiwo ([@richytaiwo](https://github.com/richytaiwo))
+**Contributor:** Richard Taiwo ([@richytaiwo](https://github.com/richytaiwo))  
+**Suggested length:** 700-900 words total
 
-### 4.1 Overview
+### 4.1 Overview and Design Justification
 
-### 4.2 Knowledge Representation
+<!-- Explain why explicit symbolic knowledge is central to this project and how it relates to the module. -->
 
-### 4.3 Ontology and Knowledge Graph
+### 4.2 Domain Ontology and Knowledge Graph
 
-### 4.4 Knowledge Base and Facts
+<!-- Explain subject-predicate-object triples, class relationships, capability inheritance, graph queries and traversal where implemented. Include a small ontology diagram or actual triples. -->
 
-### 4.5 Inference Rules
+### 4.3 Symbolic Facts and Knowledge Base
 
-### 4.6 Reasoning Mechanism
+<!-- Show how an incident report is represented as facts. Use actual fact names and describe their relationship to the domain model. -->
 
-### 4.7 Incident Classification and Priority Assessment
+### 4.4 Rule Representation and Inference Rules
 
-### 4.8 Resource Requirements and Capability Inheritance
+<!-- Include representative implemented IF-THEN rules, including intermediate facts, multi-condition rules and numerical guards. Explain why the rules were designed this way. -->
 
-### 4.9 Reasoning Examples and Explainability
+### 4.5 Forward-Chaining Inference Mechanism
 
-### 4.10 Integration with Dispatch Optimisation
+<!-- Explain matching, variable bindings, applying rules, adding facts and termination. Explain any distinct inference stages and proof/query mechanism actually implemented. -->
 
-<!-- Richard: adjust or extend these subsections to reflect the implemented knowledge representation and reasoning techniques. -->
+### 4.6 Priority Assessment and Conflict Resolution
+
+<!-- Explain priority candidates, selection of the highest priority and handling of conflicting or absent candidates. Discuss response targets as simulation values, not official protocols. -->
+
+### 4.7 Resource Inference and Capability Inheritance
+
+<!-- Describe inferred resource slots, multiple requirements, ALS/BLS relationship and removal of superseded requirements where implemented. -->
+
+### 4.8 Reasoning Traces and Explainability
+
+<!-- Describe how the system records the facts and rules supporting a conclusion. Distinguish rule-based explanations from dispatch eligibility explanations. -->
+
+### 4.9 Worked Reasoning Example
+
+<!-- Show an actual input, fired rules, intermediate facts, priority and resulting resource requirements. Reference the full-system example in Section 8.5. -->
+
+### 4.10 Integration with CSP Dispatch
+
+<!-- Explain how the inference output becomes CSP variables and how ontology-derived capabilities determine domain eligibility. Keep allocation algorithm details in Section 6. -->
 
 ---
 
 ## 5. Pathfinding and Search
 
-**Contributor:** Monike Ozeias Santos ([@monikeoz](https://github.com/monikeoz))
+**Contributor:** Monike Ozeias Santos ([@monikeoz](https://github.com/monikeoz))  
+**Suggested length:** 600–800 words total (existing text may exceed this; do not remove useful evidence solely to meet the target)
 
 ### 5.1 Overview
 
@@ -143,7 +188,7 @@ The Pathfinding and Search component is responsible for calculating efficient ro
 
 Two shortest-path algorithms were implemented: Dijkstra's algorithm and A* search. Dijkstra's algorithm provides a baseline for finding the shortest route, while A* uses a heuristic to guide the search towards the destination. Both algorithms return the selected route, total estimated travel time, number of nodes explored, and execution time.
 
-### 5.2 Road Network Representation
+### 5.2 Weighted Road Network Representation
 
 The road network was implemented in `src/graph.py` using a weighted graph data structure. The `RoadGraph` class stores locations in an adjacency dictionary, with each location connected to its neighbouring locations and the corresponding travel time.
 
@@ -153,6 +198,8 @@ The graph supports bidirectional roads, meaning that a connection can be travell
 
 A sample network was created in `src/sample_network.py` to test the system. It contains seven locations, including emergency service bases, hospitals and incident locations, connected by ten bidirectional roads. The network uses simulated locations and estimated travel times rather than live road or traffic data.
 
+<!-- Optional: include a labelled diagram of the actual weighted graph. -->
+
 ### 5.3 Dijkstra's Algorithm
 
 Dijkstra's algorithm was implemented in `src/pathfinding.py`. It calculates the shortest path between a starting location and a destination by repeatedly selecting the unvisited node with the lowest known travel cost.
@@ -161,7 +208,7 @@ The algorithm maintains the shortest known distance to each node and updates the
 
 Dijkstra's algorithm was used as the baseline for evaluating the performance of A*. It guarantees an optimal shortest path when all edge weights are non-negative, which is the case in the implemented road network.
 
-### 5.4 A* Search Algorithm
+### 5.4 A* Search and Heuristic Design
 
 A* search was also implemented in `src/pathfinding.py`. It uses the same weighted road graph as Dijkstra's algorithm but introduces a heuristic to guide the search towards the destination.
 
@@ -170,6 +217,8 @@ The heuristic estimates the remaining travel time using the Haversine formula, w
 The algorithm combines the known travel cost from the starting location with the estimated remaining cost to prioritise which node to explore next. This helps guide the search towards promising routes rather than exploring every possible direction.
 
 The heuristic assumes that 60 km/h is an upper bound on the average speed represented by the simulated road connections. This assumption is important for maintaining the optimality of the search.
+
+<!-- Monike: add f(n) = g(n) + h(n), define each term and verify the heuristic assumptions against the implemented graph. Explain admissibility and, if relevant to the implementation, consistency. -->
 
 ### 5.5 Travel Time Matrix
 
@@ -180,6 +229,8 @@ The function `calculate_travel_matrix()` accepts a road graph, a dictionary of r
 The output is a nested dictionary containing the estimated travel time for every responder and incident combination. This allows the system to compare how quickly different emergency responders can reach different incidents.
 
 If a destination cannot be reached, its travel time is represented as infinity. This makes unreachable routes distinguishable from valid routes.
+
+<!-- Monike: clarify that the dictionaries map responder/incident IDs to graph locations; add an actual matrix excerpt if useful. -->
 
 ### 5.6 Algorithm Comparison and Evaluation
 
@@ -206,6 +257,8 @@ A* explored approximately 12.8% fewer nodes than Dijkstra's algorithm. However, 
 
 This result demonstrates that exploring fewer nodes does not necessarily mean an algorithm will execute faster, particularly when using a small graph where processing overhead can have a significant impact. The sample network is relatively small, so these results should not be treated as evidence that one algorithm will always outperform the other on larger road networks.
 
+<!-- Monike: add reproducible benchmark instructions and test environment if known. Section 9.4 should refer here rather than repeat this table. -->
+
 ### 5.7 Testing
 
 Unit tests were created to verify the correctness of the pathfinding and travel matrix implementations.
@@ -227,7 +280,9 @@ The project currently contains 20 passing tests across the pathfinding, travel m
 
 The full test suite was executed using `pytest`, with all 20 tests passing successfully.
 
-### 5.8 Limitations and Future Improvements
+<!-- Monike: before submission, clarify that 20 is the earlier component test count, not the current full repository total. Record the final full-suite result in Section 9.9. -->
+
+### 5.8 Limitations and Integration
 
 The current implementation uses a small simulated road network with estimated travel times. It does not currently use live traffic information, real road data or changing traffic conditions.
 
@@ -237,225 +292,390 @@ The pathfinding component is also intended to work alongside the team's responde
 
 The knowledge base determines **what resources are required**, the pathfinding component determines **how quickly responders can reach incidents**, and the CSP component determines **how those resources should be allocated**.
 
+<!-- Monike: update the future-integration wording to reflect the already connected dispatch interface, once verified on the final branch. Distinguish scenario-based road closures from live traffic. Refer to Section 10.2 for shared limitations. -->
+
 ---
 
 ## 6. CSP and Dispatch Optimisation
 
-**Contributor:** Lea Stanisavljevic ([@bytelea](https://github.com/bytelea))
+**Contributor:** Lea Stanisavljevic ([@bytelea](https://github.com/bytelea))  
+**Suggested length:** 700–900 words total
 
-### 6.1 Overview
+### 6.1 Overview and Design Justification
 
-### 6.2 CSP Problem Formulation
+<!-- Describe the allocation problem and why constraint optimisation is appropriate. Link src/csp.py and src/dispatch.py. -->
+
+### 6.2 Formal CSP Representation
 
 #### Variables
 
+<!-- Each inferred resource requirement/slot is a variable, rather than each incident being a single variable. Include an actual role identifier. -->
+
 #### Domains
 
-#### Constraints
+<!-- Eligible responders plus None; explain availability, capability, reachability and travel-time ordering. -->
+
+#### Hard Constraints
+
+<!-- Explain unique allocation and all eligibility constraints; distinguish a valid partial service outcome from an invalid assignment. -->
+
+#### Optimisation Preferences
+
+<!-- Explain priority and travel time preferences, and why unmet roles are permitted. -->
 
 ### 6.3 Knowledge Base and Ontology Integration
+
+<!-- Explain how incident assessments, ontology inheritance and the responder-to-incident travel matrix build the CSP. Include a capability inheritance example. -->
 
 ### 6.4 Allocation Algorithms
 
 #### Basic Backtracking
 
+<!-- Describe recursive search, consistency checking, complete assignment scoring and selection of the best feasible solution. -->
+
 #### Minimum Remaining Values (MRV)
+
+<!-- Explain selection by remaining eligible responders, priority tie-break and why None is excluded from that count. -->
 
 #### Forward Checking
 
-#### Greedy Allocation
+<!-- Show how an assigned responder is removed from remaining domains. Explain why None means a domain does not become empty solely because eligible responders run out. -->
 
-### 6.5 Priority-Aware Optimisation
+#### Greedy Baseline
 
-### 6.6 Justification for Using CSP
+<!-- Explain priority order, nearest eligible responder selection and absence of reconsideration. -->
+
+### 6.5 Lexicographic Optimisation Objective
+
+<!-- Define the ordered score (unmet Critical, High, Medium, Low requirements, priority-weighted travel time), the rank values and weighted sum. Lower lexicographic score is better. Distinguish requirement coverage from number of fully served incidents and hard response-time constraints. -->
+
+### 6.6 Justification for CSP and Worked Allocation Example
+
+<!-- Use the controlled competing-resources test: two equally prioritised BLS requirements, Ambulance 1 can reach both, Ambulance 2 can only reach Incident 1. Include the actual time matrix and explain why greedy fulfils 1/2 while CSP fulfils 2/2. Refer to Section 9.6 for measured evaluation. -->
 
 ### 6.7 Dispatch Interface and Explainability
 
-### 6.8 Allocation Example
+<!-- Describe dispatch() inputs, algorithm options, assignment/incident/metric outputs, and actual example explanations. Do not claim unassigned explanations identify every rejected alternative. -->
 
-<!-- Lea: document the implemented CSP techniques, objective function, integration and controlled competing-resources example. -->
+### 6.8 Computational Complexity
+
+<!-- Explain worst-case exponential search, exhaustive optimality under the defined objective, and heuristic overhead. Explain that MRV and forward checking do not automatically guarantee a faster runtime. Refer to Sections 9.6 and 10.3. -->
 
 ---
 
 ## 7. Simulation and Scenarios
 
-**Contributor:** Nada Abassi ([@Nadaaa72](https://github.com/Nadaaa72))
+**Contributor:** Nada Abassi ([@Nadaaa72](https://github.com/Nadaaa72))  
+**Suggested length:** 350–500 words total
 
-### 7.1 Overview
+### 7.1 Simulation Environment and Data Representation
 
-### 7.2 Simulation Environment
+The simulation (`src/simulation.py`) creates the input for the whole system: the incidents, the responders and any closed roads. Scenarios are stored as JSON files in `data/scenarios/`, so new ones can be added without changing code.
 
-### 7.3 Incident and Responder Representation
+It uses Monike's Dublin road network (Section 5.2), which has four bases (Mater Hospital, St James's Hospital, Dublin Fire Brigade HQ and Ambulance Base North) and three incident locations (Smithfield, O'Connell Street and Rathmines).
 
-### 7.4 Predefined Scenarios
+A **responder** has a starting location, a vehicle class from Richard's ontology (for example `als_ambulance` or `fire_engine`) and whether it is available. An **incident** has a location and a report using the same fields as Richard's `IncidentReport`, such as type, casualties, symptoms and hazards. We agreed these formats as a group so the IDs are the same in every module.
 
-#### Normal Scenario
+`close_road()` removes a road in both directions on a copy of the map, so the original network is never changed. `check_scenario()` lists any unknown locations, unknown vehicle classes or invalid reports before a scenario is used.
 
-#### Resource Shortage Scenario
+### 7.2 Predefined Scenarios
 
-#### Specialist Resource Scenario
+| Scenario | Inputs | What it tests |
+| :--- | :--- | :--- |
+| Normal | House fire, cardiac arrest and fracture; 4 responders (1 ALS, 2 BLS, 1 fire engine) | Baseline: enough responders for all 4 roles |
+| Resource shortage | 5 medical incidents, two of them Critical (cardiac arrest and stroke); same 4 responders | Two Critical incidents need ALS but only one ALS ambulance exists, and there are 5 roles for 4 responders |
+| Specialist resources | Collision with a trapped casualty and fuel leak, and a large high-rise fire; adds a rescue tender and an aerial ladder | Specialist capabilities, and a vehicle (the aerial ladder) that can fill two different roles |
+| Road closure | Same as normal, with the Mater Hospital to O'Connell Street road closed | Whether routing finds another route and how much longer it takes |
 
-#### Road Closure Scenario
+Measured results are in Section 9.7.
 
-### 7.5 Random Scenario Generation
+### 7.3 Random Scenario Generation
 
-### 7.6 Reproducibility
+`generate_scenario(num_incidents, num_responders, seed)` creates random scenarios. Each incident is randomly a medical incident, fire or collision, and the details are filled in to suit that type (for example a fire gets a size, building type and hazards). Everything is picked from the ontology vocabulary, so every incident is valid. The first two responders are always an ALS ambulance and a fire engine so every scenario has something that can help. The rest are random, with BLS ambulances picked more often. We tested 300 seeds and every scenario was valid and ran through the knowledge base and routing without errors.
 
-### 7.7 Integration with Reasoning, Routing and Dispatch
+The main limitation is that incident types are equally likely, which is probably not realistic (see Section 10.4).
 
-<!-- Nada: document the simulation environment, predefined scenarios, random generation and reproducibility. -->
+### 7.4 Reproducibility and Experimental Design
+
+The same seed always produces the same scenario, so any generated case can be recreated by calling `generate_scenario()` with its seed (this is tested by `test_same_seed_gives_same_scenario`). In the evaluation, every algorithm is run on exactly the same assessments, responders and travel-time matrix, so the only thing that changes between runs is the algorithm.
+
+### 7.5 Simulation Integration
+
+1. `make_reports()` turns each incident into an `IncidentReport` for the knowledge base.
+2. `create_scenario_graph()` builds the road network with any closed roads removed.
+3. `responder_locations()` and `incident_locations()` give the `{id: location}` format used by `calculate_travel_matrix()`.
+4. `available_responders()` passes only available responders to `dispatch()`.
+
+Because of these helper functions, none of the other modules had to be changed to use the simulation data. `src/evaluation.py` uses the same steps to run every experiment.
 
 ---
 
-## 8. Dashboard and System Integration
+## 8. System Integration and Dashboard
 
-**Contributor:** Hania Amear ([@HaniaAmear25](https://github.com/HaniaAmear25))
+**Contributor:** Hania Amear ([@HaniaAmear25](https://github.com/HaniaAmear25))  
+**Suggested length:** 350–500 words total
 
-### 8.1 Overview
+### 8.1 Integration Design
 
-### 8.2 Dashboard Design
+<!-- Explain how the components are wired together and how data structures/interfaces are kept consistent. Identify actual entry point(s). -->
 
-### 8.3 User Interaction and Scenario Selection
+### 8.2 End-to-End System Execution
 
-### 8.4 Incident and Responder Visualisation
+<!-- Describe the actual execution workflow and link the run instructions in README. Explain any handling of empty inputs, errors or unavailable resources that is implemented. -->
 
-### 8.5 Dispatch Results and Decision Explanations
+### 8.3 Dashboard and User Interaction
 
-### 8.6 Component Integration
+<!-- Describe the actual interface, scenario/algorithm selection and relevant outputs. Include a genuine screenshot after integration. Avoid lengthy descriptions of styling. -->
 
-### 8.7 End-to-End System Workflow
+### 8.4 Decision Explanations and System Outputs
 
-### 8.8 Example System Outputs
+<!-- Show how the interface exposes priorities, inferred requirements, travel times, allocations, unmet requirements and explanations, as supported by the final implementation. -->
 
-<!-- Hania: include screenshots and examples of the final integrated system. -->
+### 8.5 Complete Worked System Example
+
+<!-- Use one real successful run. Show input facts -> fired rules -> priority and requirements -> travel matrix -> CSP eligibility and assignment -> final output. Include actual values and explain how all five contributions interact. Reference Sections 4.9 and 6.6 rather than copying them. -->
 
 ---
 
 ## 9. Evaluation and Testing
 
 **Lead contributor:** Nada Abassi  
-**Supporting contributors:** All team members
+**Supporting contributors:** All team members  
+**Suggested length:** 700–1,000 words total (excluding tables and charts)
 
 ### 9.1 Evaluation Objectives
 
+We wanted the evaluation to answer these questions:
+
+1. Do the reasoning, routing and allocation give correct results when they run together?
+2. Does A* find the same routes as Dijkstra while exploring fewer nodes?
+3. When does the CSP give a better allocation than greedy, and when is greedy good enough?
+4. How does the system behave when there aren't enough responders, when specialist vehicles are needed, or when a road is closed?
+
 ### 9.2 Experimental Methodology
 
+All experiments are in `src/evaluation.py` and can be run with:
+
+```bash
+python -m src.evaluation
+```
+
+This prints every results table and saves them as CSV files, with the charts, in `assets/evaluation/`.
+
+Each scenario goes through the same pipeline as the real system: knowledge base assessment, road closures, travel-time matrix, then `dispatch()` with CSP (backtracking with MRV and forward checking), plain backtracking and greedy. All three algorithms get exactly the same inputs.
+
+- **Predefined scenarios:** the 4 scenarios in Section 7.2.
+- **Random scenarios:** 40 scenarios with 5 incidents and 5 responders, using seeds 0 to 39.
+- **Repeats:** routing times are averaged over 20 runs per journey. Dispatch times are from a single run, so they are only a rough guide.
+- **Environment:** Python 3.14.2 on Windows 11.
+
 ### 9.3 Evaluation Metrics
+
+| Metric | What it tells us |
+| :--- | :--- |
+| Roles assigned / unassigned | How many required roles got a responder |
+| Critical roles unmet | Roles at Critical incidents left without a responder |
+| Fully served incidents | Incidents where every role was covered |
+| Roles within target | Assigned responders that arrive within the incident's target response time |
+| Total travel time | All assigned travel times added up (minutes) |
+| Priority-weighted travel time | Each travel time multiplied by the priority rank (Low = 1 up to Critical = 4), added up |
+| Score | Lea's lexicographic score: unmet roles by priority (Critical first), then weighted travel time. Lower is better |
+| Double bookings | Responders given more than one role (should always be 0) |
+| Nodes explored / runtime | Search effort and time for each algorithm |
+
+When comparing CSP and greedy we use the full score, not weighted travel time on its own. Weighted travel time alone isn't fair if one algorithm covers fewer roles, because leaving a role empty would make its travel time look lower.
 
 ### 9.4 Pathfinding Evaluation
 
 **Contributor:** Monike Ozeias Santos
 
-<!-- Summarise the A* and Dijkstra comparison. Refer to Section 5.6 for detailed results. -->
+<!-- Reference the existing benchmark in Section 5.6. Summarise the main result and add any distinct scenario-level routing findings without repeating the original table. -->
 
 ### 9.5 Knowledge Representation and Reasoning Evaluation
 
 **Contributor:** Richard Taiwo
 
-<!-- Evaluate inferred priorities, resource requirements, reasoning correctness and explanations. -->
+<!-- Use expected vs actual priorities, requirement counts, conflict resolution, capability inheritance and proof/trace checks. Record actual test results including negative cases. -->
 
 ### 9.6 CSP and Dispatch Evaluation
 
 **Contributor:** Lea Stanisavljevic
 
-#### CSP vs Basic Backtracking
+#### Allocation Correctness
 
-#### CSP vs Greedy Allocation
+<!-- Verify eligibility, reachability, unique allocation, priority handling and agreement with basic exhaustive backtracking. -->
 
-#### Resource Allocation Quality
+#### CSP vs Greedy
 
-#### Search Efficiency and Execution Time
+<!-- Summarise the controlled example and compare actual objective scores. Refer to Section 9.7 for aggregate seeded results. Do not claim CSP always wins strictly. -->
 
-#### Performance Across Simulation Scenarios
+#### Backtracking vs MRV and Forward Checking
 
-<!-- Include experimental results, comparison tables and interpretation. -->
+<!-- Report the measured node counts and objective values. Separate the effects of individual heuristics only if experiments were actually performed. -->
+
+#### Search Effort and Execution Time
+
+<!-- Discuss node reductions, timing overhead and scalability. Include timings with methodology and units; avoid implying single runs are robust averages. -->
 
 ### 9.7 Scenario-Based Evaluation
 
 **Contributor:** Nada Abassi
 
-<!-- Discuss resource shortages, specialist requirements, road closures and generated scenarios. -->
+#### Predefined Scenario Results
 
-### 9.8 System Integration Testing
+| Scenario | Roles assigned | Critical roles unmet | Roles within target | Total travel time (min) |
+| :--- | ---: | ---: | ---: | ---: |
+| Normal | 4 / 4 | 0 | 4 | 24 |
+| Shortage | 3 / 5 | 1 | 3 | 25 |
+| Specialist | 4 / 6 | 0 | 4 | 25 |
+| Road closure | 4 / 4 | 0 | 3 | 31 |
+
+CSP, plain backtracking and greedy gave the same allocation on all four scenarios, and there were no double bookings. Full results are in `assets/evaluation/dispatch.csv`.
+
+#### Seeded Random Scenario Results
+
+| Result (full score) | Scenarios |
+| :--- | ---: |
+| CSP better | 19 |
+| Tied | 21 |
+| Greedy better | 0 |
+
+![CSP vs greedy on 40 random scenarios](../assets/evaluation/random_dispatch.png)
+
+CSP was better in 19 of the 40 cases and never worse. Where it won, the weighted travel time was about 14% lower on average (21 lower), with the biggest gap in seed 32 (138 vs 198). In seed 11, CSP also left fewer High priority roles unmet (1 instead of 2). Full results are in `assets/evaluation/random_dispatch.csv`.
+
+The predefined scenarios tied because they have about one role per responder, so there is little competition. The random scenarios needed 9.8 roles on average for 5 responders, so about half the roles could not be covered and the choice of which ones to cover mattered. Greedy fills one role at a time with the nearest suitable responder, so it can use up a vehicle that a more urgent incident needs later. The CSP considers all the assignments together and avoids this.
+
+#### Resource Shortages and Response Targets
+
+![Capabilities needed vs responders able to provide them](../assets/evaluation/demand.png)
+
+In the **shortage** scenario, the cardiac arrest and the stroke both need an ALS ambulance but there is only one, so one Critical role was left unmet and only 3 of 5 roles were covered (60%). In the **specialist** scenario, three fire suppression roles compete for two vehicles, and one of them (the aerial ladder) is also needed for its ladder, so 4 of 6 roles were covered. Every assignment used a responder with the right capability according to the ontology.
+
+The supply counts in the chart can overlap, because one vehicle can provide several capabilities (an ALS ambulance also provides BLS) but can only fill one role. That's why we added an "all roles" row, which compares the total roles with the number of responders. It shows the shortage scenario is short overall (5 roles, 4 responders) even though BLS on its own doesn't look short.
+
+#### Road Closure Impact
+
+| Responder | Incident | Before (min) | After (min) | Extra (min) |
+| :--- | :--- | ---: | ---: | ---: |
+| Ambulance 1 | Incident 2 | 5 | 12 | +7 |
+| Ambulance 1 | Incident 3 | 14 | 21 | +7 |
+
+Closing the Mater Hospital to O'Connell Street road changed travel times but **not the assignments**: the same responders were sent with and without the closure. Total travel time went from 24 to 31 minutes. The important change is Incident 2, a Critical cardiac arrest with an 8 minute target. Ambulance 1 is the only ALS ambulance, so it still has to go, but now takes 12 minutes and misses the target. Roles within target dropped from 4 to 3. One closed road was enough to miss a critical target because there was no other ALS ambulance to send.
+
+### 9.8 End-to-End Integration Testing
 
 **Contributor:** Hania Amear
 
-<!-- Document end-to-end testing and successful component integration. -->
+<!-- Verify that the actual entry point runs and outputs match the underlying component results. Record real integration test cases and outcomes. -->
 
-### 9.9 Automated Testing
-
-**Contributors:** All team members
-
-<!-- Summarise the final automated test suite and results. -->
-
-### 9.10 Discussion of Results
+### 9.9 Automated Test Suite
 
 **Contributors:** All team members
 
-<!-- Discuss the main findings, trade-offs and whether the system achieved its objectives. -->
+<!-- Use a table of test files, purpose and actual passed/failed counts from the final suite. Include the command python -m pytest -q. Do not add old full-suite counts together or describe unrun tests as passed. -->
+
+### 9.10 Discussion and Interpretation of Results
+
+**Contributors:** All team members (suggested coordinator: Nada)
+
+<!-- Interpret results against the project objectives. Discuss when a simpler approach is sufficient, when CSP adds value, why fewer nodes may not mean lower runtime, and limits of the experimental evidence. -->
 
 ---
 
 ## 10. Limitations and Future Improvements
 
-**Contributors:** All team members
+**Contributors:** All team members  
+**Suggested length:** 250–400 words total
 
 ### 10.1 Knowledge Representation Limitations
 
 **Contributor:** Richard Taiwo
 
+<!-- Simplified domain rules, synthetic assumptions, knowledge completeness and any unsupported incident types. -->
+
 ### 10.2 Pathfinding Limitations
 
 **Contributor:** Monike Ozeias Santos
 
-### 10.3 CSP and Optimisation Limitations
+<!-- Summarise or reference Section 5.8; small graph, estimated weights, heuristic assumptions and no live traffic. -->
+
+### 10.3 CSP Scalability and Optimisation Limitations
 
 **Contributor:** Lea Stanisavljevic
 
-### 10.4 Simulation Limitations
+<!-- Exhaustive search, None domain values, static dispatch snapshot, individual requirement objective and absence of hard response-time limits. Avoid repeating Section 6.8. -->
+
+### 10.4 Simulation and Data Limitations
 
 **Contributor:** Nada Abassi
 
-### 10.5 Dashboard and Integration Limitations
+- All inputs are synthetic and the map is small, with only three incident locations, so incidents sometimes share a location.
+- Random scenarios are valid but not always realistic. Incident types are equally likely, which probably isn't how real emergency calls are spread out.
+- Each scenario is one moment in time. Incidents don't arrive over time and responders don't become free again.
+- Roads are closed before dispatch. Closing a road while a responder is already travelling (dynamic replanning) wasn't implemented.
+- The random comparison uses 40 seeds of one size (5 incidents, 5 responders). We kept it small because plain backtracking gets slow with many roles, so the results haven't been tested on larger cases.
+
+### 10.5 Integration Limitations
 
 **Contributor:** Hania Amear
 
+<!-- Describe genuine limitations of the final integrated application and interface. -->
+
 ### 10.6 Future Improvements
 
-<!-- Discuss realistic extensions beyond the current minimum viable product. -->
+<!-- Identify a small number of realistic extensions beyond the MVP, tied to limitations and experimental evidence. Clearly label them as future work. -->
 
 ---
 
 ## 11. Conclusion
 
-**Contributors:** All team members
+**Contributors:** All team members (suggested coordinator: Lea)  
+**Suggested length:** 150–250 words total
 
-<!-- Summarise the final implementation, achieved objectives, key findings and application of knowledge-driven AI techniques. -->
+<!-- Summarise what was actually achieved, how knowledge-driven AI components work together, key verified findings and whether the revised MVP was met. Do not introduce new results or promise unimplemented features. -->
 
 ---
 
 ## 12. Individual Contributions
 
+**Contributors:** All team members  
+**Suggested length:** 100–150 words total, approximately 20–30 words per member
+
 | Team Member | Primary Responsibility | Completed Contributions |
 | :--- | :--- | :--- |
-| Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed |
-| Monike Ozeias Santos | Pathfinding & Search | To be completed |
-| Richard Taiwo | Knowledge Representation & Reasoning | To be completed |
-| Nada Abassi | Simulation & Evaluation | To be completed |
-| Hania Amear | Dashboard & System Integration | To be completed |
+| Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
+| Monike Ozeias Santos | Pathfinding & Search | To be completed by Monike |
+| Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
+| Nada Abassi | Simulation & Evaluation | To be completed by Nada |
+| Hania Amear | Dashboard & System Integration | To be completed by Hania |
 
-<!-- Each team member should provide an accurate summary of their completed contributions. -->
+<!-- State actual completed work, important source/test files and integration contributions. Keep the contribution statement consistent with README. The individual 500–750 word reflection is a separate submission, not this section. -->
 
 ---
 
 ## 13. References
 
-<!-- Add academic references, lecture materials, textbooks and external resources used during development. -->
+**Contributors:** All team members  
+**Suggested length:** No word target; include only relevant sources actually used.
+
+<!-- Use one consistent academic reference style. Cite the module lectures/labs, AIMA textbook, relevant algorithm literature and software documentation where used. Link sources and acknowledge any adapted code, data or diagrams. Verify bibliographic details. -->
 
 ---
 
 ## 14. Academic Integrity and AI Acknowledgement
 
-<!-- Accurately acknowledge the use of generative AI tools and other external assistance in accordance with the assignment specification. -->
+**Contributors:** All team members  
+**Suggested length:** 100–150 words total (expand if needed for accurate disclosure)
 
-<!-- Each team member remains responsible for understanding and explaining their submitted implementation, documentation and design decisions. -->
+<!-- Each member should identify the AI tools actually used and what they assisted with. Do not assume everyone used the same tools. Acknowledge external sources appropriately. -->
+
+| Team Member | AI Tools Used (if any) | Nature of Assistance |
+| :--- | :--- | :--- |
+| Lea Stanisavljevic | To be completed | To be completed |
+| Monike Ozeias Santos | To be completed | To be completed |
+| Richard Taiwo | To be completed | To be completed |
+| Nada Abassi | To be completed | To be completed |
+| Hania Amear | To be completed | To be completed |
+
+<!-- Confirm that each member has reviewed and understands their work. All students remain responsible for their code, written material, design decisions and explanations during the demonstration. Remove draft prompts and placeholders once complete. -->

@@ -356,21 +356,25 @@ def evaluate_random_dispatch(num_seeds=40, num_incidents=5, num_responders=5):
 
 def plot_dispatch(dispatch_table, path):
     """
-    Bar chart of weighted travel time for each algorithm per scenario.
+    Bar chart of coverage (% of roles filled) for each algorithm per scenario.
+
+    Coverage is used instead of travel time, because an algorithm that
+    leaves roles empty would otherwise look better.
     """
 
     table = dispatch_table.pivot(
         index="scenario",
         columns="algorithm",
-        values="weighted_travel_time"
+        values="coverage_percent"
     )
 
-    axis = table.plot(kind="bar", figsize=(8, 5))
-    axis.set_title("Priority-weighted travel time by algorithm (lower is better)")
-    axis.set_xlabel("Scenario")
-    axis.set_ylabel("Weighted travel time")
-    axis.tick_params(axis="x", rotation=0)
-    axis.legend(loc="upper left")
+    axis = table.plot(kind="bar", figsize=(10, 5))
+    axis.set_title("Roles covered by each algorithm (higher is better)")
+    axis.set_xlabel("")
+    axis.set_ylabel("Coverage (%)")
+    axis.set_ylim(0, 115)
+    axis.tick_params(axis="x", rotation=20)
+    axis.legend(loc="upper center", ncol=3)
 
     plt.tight_layout()
     plt.savefig(path)
@@ -421,26 +425,104 @@ def plot_routing(routing_table, path):
 
 def plot_demand(demand_table, path):
     """
-    Bar chart of capabilities needed vs responders able to provide them.
+    Bar charts of capabilities needed vs responders able to provide them,
+    with one small chart per scenario.
     """
 
-    table = demand_table.copy()
-    table["label"] = table["scenario"] + "\n" + table["capability"]
+    scenarios = list(demand_table["scenario"].unique())
+    columns = 3
+    rows = (len(scenarios) + columns - 1) // columns
 
-    axis = table.plot(
-        x="label",
-        y=["needed", "responders_able"],
-        kind="bar",
-        figsize=(11, 5)
-    )
-    axis.set_title("Capabilities needed vs responders able to provide them")
-    axis.set_xlabel("")
-    axis.set_ylabel("Count")
-    axis.tick_params(axis="x", rotation=0, labelsize=7)
+    figure, axes = plt.subplots(rows, columns, figsize=(14, 4 * rows))
+    axes = axes.flatten()
+
+    for axis, name in zip(axes, scenarios):
+        table = demand_table[demand_table["scenario"] == name]
+
+        table.plot(
+            x="capability",
+            y=["needed", "responders_able"],
+            kind="bar",
+            ax=axis,
+            legend=False
+        )
+        axis.set_title(name)
+        axis.set_xlabel("")
+        axis.set_ylabel("Count")
+        axis.tick_params(axis="x", rotation=30, labelsize=8)
+
+    # Hide any empty charts in the grid
+    for axis in axes[len(scenarios):]:
+        axis.set_visible(False)
+
+    axes[0].legend(["needed", "responders able"])
+    figure.suptitle("Capabilities needed vs responders able to provide them")
 
     plt.tight_layout()
     plt.savefig(path)
     plt.close()
+
+
+def evaluate_assignments(name):
+    """
+    Return every role and which responder each algorithm gave it,
+    including roles that were left unmet.
+    """
+
+    assessments, responders, travel_times = prepare_dispatch_inputs(load_scenario(name))
+
+    rows = []
+
+    for algorithm in DISPATCH_ALGORITHMS:
+        result = dispatch(assessments, responders, travel_times, algorithm=algorithm)
+
+        for item in result["assignments"]:
+            rows.append({
+                "scenario": name,
+                "algorithm": algorithm,
+                "role_id": item["role_id"],
+                "priority": item["priority"],
+                "capability": item["capability"],
+                "responder_id": item["responder_id"],
+                "travel_time": item["travel_time"],
+                "status": item["status"]
+            })
+
+    return rows
+
+
+def inference_trace(name):
+    """
+    Return the knowledge base reasoning for every incident in a scenario:
+    the forward chaining rounds, the rules fired and the explanation.
+    """
+
+    scenario = load_scenario(name)
+    knowledge_base = EmergencyKnowledgeBase()
+
+    lines = [f"Inference trace for scenario: {name}", ""]
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+        details = assessment.to_dict()
+
+        lines.append("=" * 60)
+        lines.append(details["explanation"])
+        lines.append("")
+        lines.append(f"Rules fired ({len(details['rules_fired'])}):")
+
+        for rule in details["rules_fired"]:
+            lines.append(f"  {rule}")
+
+        lines.append("")
+        lines.append("Forward chaining rounds:")
+
+        for number, round_facts in enumerate(details["forward_chaining_rounds"], start=1):
+            lines.append(f"  Round {number}: {', '.join(round_facts)}")
+
+        lines.append("")
+
+    return "\n".join(lines)
 
 
 def run_evaluation():
@@ -454,12 +536,14 @@ def run_evaluation():
     demand_rows = []
     priority_rows = []
     dispatch_table_rows = []
+    assignment_rows = []
 
     for name in list_scenarios():
         routing_rows += evaluate_routing(name)
         demand_rows += evaluate_demand(name)
         priority_rows += evaluate_priorities(name)
         dispatch_table_rows += evaluate_dispatch(name)
+        assignment_rows += evaluate_assignments(name)
 
     tables = {
         "routing": pd.DataFrame(routing_rows),
@@ -467,6 +551,7 @@ def run_evaluation():
         "demand": pd.DataFrame(demand_rows),
         "priorities": pd.DataFrame(priority_rows),
         "dispatch": pd.DataFrame(dispatch_table_rows),
+        "assignments": pd.DataFrame(assignment_rows),
         "random_dispatch": pd.DataFrame(evaluate_random_dispatch())
     }
 
@@ -480,6 +565,11 @@ def run_evaluation():
     plot_demand(tables["demand"], os.path.join(RESULTS_FOLDER, "demand.png"))
     plot_dispatch(tables["dispatch"], os.path.join(RESULTS_FOLDER, "dispatch.png"))
     plot_random_dispatch(tables["random_dispatch"], os.path.join(RESULTS_FOLDER, "random_dispatch.png"))
+
+    trace_path = os.path.join(RESULTS_FOLDER, "knowledge_intensive_trace.txt")
+
+    with open(trace_path, "w", encoding="utf-8") as file:
+        file.write(inference_trace("knowledge_intensive"))
 
     winners = tables["random_dispatch"]["winner"].value_counts()
     print("\nCSP vs greedy on random scenarios:")

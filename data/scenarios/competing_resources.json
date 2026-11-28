@@ -1,0 +1,49 @@
+{
+    "description": "Competing resources: the aerial ladder is the closest vehicle to a small office fire, but it is also the only vehicle that can provide the ladder a high-rise fire needs. Greedy sends it to the closest fire; CSP keeps it for the high-rise.",
+    "responders": {
+        "Aerial Ladder 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "aerial_ladder",
+            "available": true
+        },
+        "Fire Engine 1": {
+            "location": "Mater Hospital",
+            "vehicle_class": "fire_engine",
+            "available": true
+        },
+        "Fire Engine 2": {
+            "location": "Mater Hospital",
+            "vehicle_class": "fire_engine",
+            "available": true
+        }
+    },
+    "incidents": {
+        "Incident 1": {
+            "location": "Incident 1 - Smithfield",
+            "report": {
+                "incident_type": "fire",
+                "casualties": 0,
+                "hazards": [
+                    "smoke"
+                ],
+                "building_type": "commercial",
+                "occupied": true,
+                "fire_size": "small"
+            }
+        },
+        "Incident 2": {
+            "location": "Incident 2 - O'Connell Street",
+            "report": {
+                "incident_type": "fire",
+                "casualties": 0,
+                "hazards": [
+                    "smoke"
+                ],
+                "building_type": "high_rise",
+                "occupied": false,
+                "fire_size": "small"
+            }
+        }
+    },
+    "closed_roads": []
+}

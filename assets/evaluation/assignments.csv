@@ -1,0 +1,97 @@
+scenario,algorithm,role_id,priority,capability,responder_id,travel_time,status
+competing_resources,csp,Incident 2:aerial#1,Medium,aerial,Aerial Ladder 1,7.0,assigned
+competing_resources,csp,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,8.0,assigned
+competing_resources,csp,Incident 2:fire_suppression#1,Medium,fire_suppression,Fire Engine 2,5.0,assigned
+competing_resources,backtracking,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,8.0,assigned
+competing_resources,backtracking,Incident 2:aerial#1,Medium,aerial,Aerial Ladder 1,7.0,assigned
+competing_resources,backtracking,Incident 2:fire_suppression#1,Medium,fire_suppression,Fire Engine 2,5.0,assigned
+competing_resources,greedy,Incident 1:fire_suppression#1,Medium,fire_suppression,Aerial Ladder 1,5.0,assigned
+competing_resources,greedy,Incident 2:aerial#1,Medium,aerial,,,unassigned
+competing_resources,greedy,Incident 2:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+knowledge_intensive,csp,Incident 2:aerial#1,Critical,aerial,Aerial Ladder 1,15.0,assigned
+knowledge_intensive,csp,Incident 1:als#1,Critical,als,ALS Ambulance 1,8.0,assigned
+knowledge_intensive,csp,Incident 2:als#1,Critical,als,ALS Ambulance 2,7.0,assigned
+knowledge_intensive,csp,Incident 1:bls#2,Critical,bls,BLS Ambulance 1,7.0,assigned
+knowledge_intensive,csp,Incident 1:fire_suppression#1,Critical,fire_suppression,Fire Engine 1,5.0,assigned
+knowledge_intensive,csp,Incident 2:fire_suppression#1,Critical,fire_suppression,Fire Engine 3,7.0,assigned
+knowledge_intensive,csp,Incident 2:fire_suppression#2,Critical,fire_suppression,Fire Engine 2,15.0,assigned
+knowledge_intensive,csp,Incident 1:hazmat#1,Critical,hazmat,Rescue Tender 1,5.0,assigned
+knowledge_intensive,csp,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 2,5.0,assigned
+knowledge_intensive,csp,Incident 2:rescue_tools#1,Critical,rescue_tools,Rescue Tender 3,7.0,assigned
+knowledge_intensive,backtracking,Incident 1:als#1,Critical,als,ALS Ambulance 1,8.0,assigned
+knowledge_intensive,backtracking,Incident 1:bls#2,Critical,bls,BLS Ambulance 1,7.0,assigned
+knowledge_intensive,backtracking,Incident 1:fire_suppression#1,Critical,fire_suppression,Fire Engine 1,5.0,assigned
+knowledge_intensive,backtracking,Incident 1:hazmat#1,Critical,hazmat,Rescue Tender 1,5.0,assigned
+knowledge_intensive,backtracking,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 2,5.0,assigned
+knowledge_intensive,backtracking,Incident 2:aerial#1,Critical,aerial,Aerial Ladder 1,15.0,assigned
+knowledge_intensive,backtracking,Incident 2:als#1,Critical,als,ALS Ambulance 2,7.0,assigned
+knowledge_intensive,backtracking,Incident 2:fire_suppression#1,Critical,fire_suppression,Fire Engine 3,7.0,assigned
+knowledge_intensive,backtracking,Incident 2:fire_suppression#2,Critical,fire_suppression,Fire Engine 2,15.0,assigned
+knowledge_intensive,backtracking,Incident 2:rescue_tools#1,Critical,rescue_tools,Rescue Tender 3,7.0,assigned
+knowledge_intensive,greedy,Incident 1:als#1,Critical,als,ALS Ambulance 1,8.0,assigned
+knowledge_intensive,greedy,Incident 1:bls#2,Critical,bls,BLS Ambulance 1,7.0,assigned
+knowledge_intensive,greedy,Incident 1:fire_suppression#1,Critical,fire_suppression,Aerial Ladder 1,5.0,assigned
+knowledge_intensive,greedy,Incident 1:hazmat#1,Critical,hazmat,Rescue Tender 1,5.0,assigned
+knowledge_intensive,greedy,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 2,5.0,assigned
+knowledge_intensive,greedy,Incident 2:aerial#1,Critical,aerial,,,unassigned
+knowledge_intensive,greedy,Incident 2:als#1,Critical,als,ALS Ambulance 2,7.0,assigned
+knowledge_intensive,greedy,Incident 2:fire_suppression#1,Critical,fire_suppression,Fire Engine 3,7.0,assigned
+knowledge_intensive,greedy,Incident 2:fire_suppression#2,Critical,fire_suppression,Fire Engine 1,15.0,assigned
+knowledge_intensive,greedy,Incident 2:rescue_tools#1,Critical,rescue_tools,Rescue Tender 3,7.0,assigned
+normal,csp,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+normal,csp,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+normal,csp,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+normal,csp,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+normal,backtracking,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+normal,backtracking,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+normal,backtracking,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+normal,backtracking,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+normal,greedy,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+normal,greedy,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+normal,greedy,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+normal,greedy,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+road_closure,csp,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
+road_closure,csp,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,csp,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+road_closure,csp,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+road_closure,backtracking,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+road_closure,backtracking,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,backtracking,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
+road_closure,backtracking,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+road_closure,greedy,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
+road_closure,greedy,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+road_closure,greedy,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,greedy,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
+shortage,csp,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+shortage,csp,Incident 3:als#1,Critical,als,,,unassigned
+shortage,csp,Incident 5:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+shortage,csp,Incident 1:bls#1,Low,bls,Ambulance 2,13.0,assigned
+shortage,csp,Incident 4:bls#1,Low,bls,,,unassigned
+shortage,backtracking,Incident 1:bls#1,Low,bls,Ambulance 2,13.0,assigned
+shortage,backtracking,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+shortage,backtracking,Incident 3:als#1,Critical,als,,,unassigned
+shortage,backtracking,Incident 4:bls#1,Low,bls,,,unassigned
+shortage,backtracking,Incident 5:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+shortage,greedy,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
+shortage,greedy,Incident 3:als#1,Critical,als,,,unassigned
+shortage,greedy,Incident 5:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+shortage,greedy,Incident 1:bls#1,Low,bls,Ambulance 2,13.0,assigned
+shortage,greedy,Incident 4:bls#1,Low,bls,,,unassigned
+specialist,csp,Incident 1:als#1,Critical,als,Ambulance 1,8.0,assigned
+specialist,csp,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 1,5.0,assigned
+specialist,csp,Incident 2:aerial#1,High,aerial,Aerial Ladder 1,7.0,assigned
+specialist,csp,Incident 1:fire_suppression#1,Critical,fire_suppression,Fire Engine 1,5.0,assigned
+specialist,csp,Incident 2:fire_suppression#1,High,fire_suppression,,,unassigned
+specialist,csp,Incident 2:fire_suppression#2,High,fire_suppression,,,unassigned
+specialist,backtracking,Incident 1:als#1,Critical,als,Ambulance 1,8.0,assigned
+specialist,backtracking,Incident 1:fire_suppression#1,Critical,fire_suppression,Fire Engine 1,5.0,assigned
+specialist,backtracking,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 1,5.0,assigned
+specialist,backtracking,Incident 2:aerial#1,High,aerial,Aerial Ladder 1,7.0,assigned
+specialist,backtracking,Incident 2:fire_suppression#1,High,fire_suppression,,,unassigned
+specialist,backtracking,Incident 2:fire_suppression#2,High,fire_suppression,,,unassigned
+specialist,greedy,Incident 1:als#1,Critical,als,Ambulance 1,8.0,assigned
+specialist,greedy,Incident 1:fire_suppression#1,Critical,fire_suppression,Fire Engine 1,5.0,assigned
+specialist,greedy,Incident 1:rescue_tools#1,Critical,rescue_tools,Rescue Tender 1,5.0,assigned
+specialist,greedy,Incident 2:aerial#1,High,aerial,Aerial Ladder 1,7.0,assigned
+specialist,greedy,Incident 2:fire_suppression#1,High,fire_suppression,,,unassigned
+specialist,greedy,Incident 2:fire_suppression#2,High,fire_suppression,,,unassigned
