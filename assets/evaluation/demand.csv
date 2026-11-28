@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 scenario,capability,needed,responders_able,shortage
 competing_resources,aerial,1,1,False
 competing_resources,fire_suppression,2,3,False
@@ -25,3 +26,22 @@ specialist,als,1,1,False
 specialist,fire_suppression,3,2,True
 specialist,rescue_tools,1,1,False
 specialist,all roles,6,6,False
+=======
+scenario,capability,needed,responders_able,shortage
+normal,als,1,1,False
+normal,bls,2,3,False
+normal,fire_suppression,1,1,False
+normal,all roles,4,4,False
+road_closure,als,1,1,False
+road_closure,bls,2,3,False
+road_closure,fire_suppression,1,1,False
+road_closure,all roles,4,4,False
+shortage,als,2,1,True
+shortage,bls,3,3,False
+shortage,all roles,5,4,True
+specialist,aerial,1,1,False
+specialist,als,1,1,False
+specialist,fire_suppression,3,2,True
+specialist,rescue_tools,1,1,False
+specialist,all roles,6,6,False
+>>>>>>> Stashed changes
