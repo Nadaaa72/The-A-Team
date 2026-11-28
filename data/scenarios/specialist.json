@@ -1,0 +1,67 @@
+{
+    "description": "Collision with people trapped and a fuel leak, which needs specialist vehicles.",
+    "responders": {
+        "Ambulance 1": {
+            "location": "Mater Hospital",
+            "vehicle_class": "als_ambulance",
+            "available": true
+        },
+        "Ambulance 2": {
+            "location": "St James's Hospital",
+            "vehicle_class": "bls_ambulance",
+            "available": true
+        },
+        "Ambulance 3": {
+            "location": "Ambulance Base North",
+            "vehicle_class": "bls_ambulance",
+            "available": true
+        },
+        "Fire Engine 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "fire_engine",
+            "available": true
+        },
+        "Rescue Tender 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "rescue_tender",
+            "available": true
+        },
+        "Aerial Ladder 1": {
+            "location": "St James's Hospital",
+            "vehicle_class": "aerial_ladder",
+            "available": true
+        }
+    },
+    "incidents": {
+        "Incident 1": {
+            "location": "Incident 1 - Smithfield",
+            "report": {
+                "incident_type": "collision",
+                "casualties": 2,
+                "symptoms": [
+                    "head_injury"
+                ],
+                "trapped": 1,
+                "hazards": [
+                    "fuel_leak"
+                ],
+                "road_blocked": true,
+                "vehicles_involved": 2
+            }
+        },
+        "Incident 2": {
+            "location": "Incident 3 - Rathmines",
+            "report": {
+                "incident_type": "fire",
+                "casualties": 0,
+                "hazards": [
+                    "smoke"
+                ],
+                "building_type": "high_rise",
+                "occupied": true,
+                "fire_size": "large"
+            }
+        }
+    },
+    "closed_roads": []
+}

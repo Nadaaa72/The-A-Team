@@ -1,0 +1,69 @@
+{
+    "description": "Same as the normal scenario, but the road from Mater Hospital to O'Connell Street is closed.",
+    "responders": {
+        "Ambulance 1": {
+            "location": "Mater Hospital",
+            "vehicle_class": "als_ambulance",
+            "available": true
+        },
+        "Ambulance 2": {
+            "location": "St James's Hospital",
+            "vehicle_class": "bls_ambulance",
+            "available": true
+        },
+        "Ambulance 3": {
+            "location": "Ambulance Base North",
+            "vehicle_class": "bls_ambulance",
+            "available": true
+        },
+        "Fire Engine 1": {
+            "location": "Dublin Fire Brigade HQ",
+            "vehicle_class": "fire_engine",
+            "available": true
+        }
+    },
+    "incidents": {
+        "Incident 1": {
+            "location": "Incident 1 - Smithfield",
+            "report": {
+                "incident_type": "fire",
+                "casualties": 2,
+                "symptoms": [
+                    "burns"
+                ],
+                "hazards": [
+                    "smoke"
+                ],
+                "building_type": "residential",
+                "occupied": true,
+                "fire_size": "medium"
+            }
+        },
+        "Incident 2": {
+            "location": "Incident 2 - O'Connell Street",
+            "report": {
+                "incident_type": "medical",
+                "casualties": 1,
+                "symptoms": [
+                    "cardiac_arrest"
+                ]
+            }
+        },
+        "Incident 3": {
+            "location": "Incident 3 - Rathmines",
+            "report": {
+                "incident_type": "medical",
+                "casualties": 1,
+                "symptoms": [
+                    "fracture"
+                ]
+            }
+        }
+    },
+    "closed_roads": [
+        [
+            "Mater Hospital",
+            "Incident 2 - O'Connell Street"
+        ]
+    ]
+}
