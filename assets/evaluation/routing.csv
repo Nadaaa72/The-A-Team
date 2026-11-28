@@ -1,0 +1,9 @@
+scenario,algorithm,average_nodes_explored,average_time_ms
+normal,astar,3.42,0.0162
+normal,dijkstra,3.92,0.0066
+road_closure,astar,3.58,0.0144
+road_closure,dijkstra,4.0,0.006
+shortage,astar,3.2,0.0135
+shortage,dijkstra,3.65,0.0056
+specialist,astar,3.5,0.0161
+specialist,dijkstra,4.17,0.0062
