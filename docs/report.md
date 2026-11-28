@@ -386,8 +386,10 @@ A **responder** has a starting location, a vehicle class from Richard's ontology
 | Resource shortage | 5 medical incidents, two of them Critical (cardiac arrest and stroke); same 4 responders | Two Critical incidents need ALS but only one ALS ambulance exists, and there are 5 roles for 4 responders |
 | Specialist resources | Collision with a trapped casualty and fuel leak, and a large high-rise fire; adds a rescue tender and an aerial ladder | Specialist capabilities, and a vehicle (the aerial ladder) that can fill two different roles |
 | Road closure | Same as normal, with the Mater Hospital to O'Connell Street road closed | Whether routing finds another route and how much longer it takes |
+| Competing resources | A small office fire at Smithfield and a high-rise fire at O'Connell Street; 3 vehicles (1 aerial ladder near Smithfield, 2 fire engines at the Mater) | Whether greedy wastes the only aerial ladder on the closer fire when the high-rise needs it |
+| Knowledge-intensive | A 3-car crash (2 trapped, severe bleeding, fuel leak, hazmat) and a large fire in an occupied high-rise (gas leak, structural collapse, someone trapped); 10 responders | Lots of rules working together to set the priority and requirements, and whether every specialist role can be covered |
 
-Measured results are in Section 9.7.
+We added the last two after Bianca's feedback on our proposal. Competing resources is there to show why we need a CSP even when the problem is small, and knowledge-intensive is there to show how much the knowledge base is doing. Measured results are in Section 9.7.
 
 ### 7.3 Random Scenario Generation
 
@@ -464,7 +466,7 @@ This prints every results table and saves them as CSV files, with the charts, in
 
 Each scenario goes through the same pipeline as the real system: knowledge base assessment, road closures, travel-time matrix, then `dispatch()` with CSP (backtracking with MRV and forward checking), plain backtracking and greedy. All three algorithms get exactly the same inputs.
 
-- **Predefined scenarios:** the 4 scenarios in Section 7.2.
+- **Predefined scenarios:** the 6 scenarios in Section 7.2.
 - **Random scenarios:** 40 scenarios with 5 incidents and 5 responders, using seeds 0 to 39.
 - **Repeats:** routing times are averaged over 20 runs per journey. Dispatch times are from a single run, so they are only a rough guide.
 - **Environment:** Python 3.14.2 on Windows 11.
@@ -529,8 +531,40 @@ When comparing CSP and greedy we use the full score, not weighted travel time on
 | Shortage | 3 / 5 | 1 | 3 | 25 |
 | Specialist | 4 / 6 | 0 | 4 | 25 |
 | Road closure | 4 / 4 | 0 | 3 | 31 |
+| Competing resources | 3 / 3 | 0 | 3 | 20 |
+| Knowledge-intensive | 10 / 10 | 0 | 8 | 81 |
 
-CSP, plain backtracking and greedy gave the same allocation on all four scenarios, and there were no double bookings. Full results are in `assets/evaluation/dispatch.csv`.
+These are the CSP results. On the first four scenarios, CSP, plain backtracking and greedy all gave the same allocation. On the two new ones greedy did worse, which is explained below. No algorithm ever double-booked a responder. The full results for every algorithm are in `assets/evaluation/dispatch.csv`, and the exact role-by-role assignments (including unmet roles) are in `assets/evaluation/assignments.csv`.
+
+![Roles covered by each algorithm](../assets/evaluation/dispatch.png)
+
+#### Competing Resources
+
+This scenario has only 2 incidents and 3 vehicles. The small office fire at Smithfield needs one fire engine. The high-rise fire at O'Connell Street needs an aerial ladder and a fire engine. The aerial ladder is parked at Dublin Fire Brigade HQ, which is the closest base to Smithfield.
+
+| Role | CSP | Greedy |
+| :--- | :--- | :--- |
+| Incident 1 fire suppression (small fire) | Fire Engine 1 (8 min) | Aerial Ladder 1 (5 min) |
+| Incident 2 aerial (high-rise) | Aerial Ladder 1 (7 min) | **Nobody** |
+| Incident 2 fire suppression (high-rise) | Fire Engine 2 (5 min) | Fire Engine 1 (5 min) |
+| **Roles covered** | **3 / 3 (100%)** | **2 / 3 (67%)** |
+
+Greedy deals with the roles one at a time and sends the closest vehicle that can do the job. An aerial ladder counts as a fire engine in Richard's ontology, so for the small fire the ladder is the closest option and greedy sends it. By the time it gets to the high-rise, the ladder is already gone and nothing else has one. The CSP looks at all the roles together, so it sends a fire engine to the small fire (3 minutes slower) and keeps the ladder for the high-rise.
+
+Greedy's total travel time is actually lower (10 minutes against 20). That's only because it left a role empty, which is why we compare the full score and coverage, not travel time on its own. This shows the CSP is worth having even on a small problem. The issue isn't the size of the problem, it's that one vehicle can do two jobs and the closest choice isn't always the right one.
+
+#### Knowledge-Intensive Emergency
+
+This scenario is about showing how much reasoning the knowledge base does. Both incidents are Critical:
+
+| Incident | Rules fired | Forward chaining rounds | Requirements worked out |
+| :--- | ---: | ---: | :--- |
+| 3-car crash | 18 | 6 | ALS, BLS, fire suppression, hazmat, rescue tools |
+| High-rise fire | 17 | 6 | ALS, aerial ladder, 2 × fire suppression, rescue tools |
+
+A few things in the trace show the rules working together. Severe bleeding, being unconscious and being trapped in a crash each prove there's a threat to life on their own, and the trace lists all three. The crash also matches Critical, High and Medium priority rules, and conflict resolution picks Critical. Three casualties means a second ambulance is needed, but because the ALS ambulance can also do BLS (ontology inheritance), the first BLS requirement is dropped and only one extra ambulance is asked for. The fuel leak adds fire cover and the hazmat adds a hazmat unit. The full trace, with every rule and round, is saved in `assets/evaluation/knowledge_intensive_trace.txt`.
+
+There are enough responders for every role and the CSP covers all 10. Greedy covers 9 and leaves a **Critical** role empty: it's the same problem as the competing resources scenario. Greedy sends the aerial ladder to cover the crash's fuel leak because it's closest, so the high-rise fire has no ladder. 8 of the 10 CSP assignments arrive within the 8 minute target. The other 2 (the ladder and a fire engine going to Rathmines) take 15 minutes because they're coming from across the city.
 
 #### Seeded Random Scenario Results
 
@@ -544,7 +578,7 @@ CSP, plain backtracking and greedy gave the same allocation on all four scenario
 
 CSP was better in 19 of the 40 cases and never worse. Where it won, the weighted travel time was about 14% lower on average (21 lower), with the biggest gap in seed 32 (138 vs 198). In seed 11, CSP also left fewer High priority roles unmet (1 instead of 2). Full results are in `assets/evaluation/random_dispatch.csv`.
 
-The predefined scenarios tied because they have about one role per responder, so there is little competition. The random scenarios needed 9.8 roles on average for 5 responders, so about half the roles could not be covered and the choice of which ones to cover mattered. Greedy fills one role at a time with the nearest suitable responder, so it can use up a vehicle that a more urgent incident needs later. The CSP considers all the assignments together and avoids this.
+The first four predefined scenarios tied because they have about one role per responder, so there's little competition. The random scenarios needed 9.8 roles on average for 5 responders, so about half the roles could not be covered and the choice of which ones to cover mattered. Greedy fills one role at a time with the nearest suitable responder, so it can use up a vehicle that a more urgent incident needs later. The CSP considers all the assignments together and avoids this.
 
 #### Resource Shortages and Response Targets
 
