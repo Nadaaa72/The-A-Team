@@ -1,3 +1,5 @@
+# Propositional logic and entailment checks
+
 def implies(p, q):
     return not p or q
 
@@ -63,7 +65,7 @@ def derivation_is_entailed(engine, fact, max_symbols=16):
         visited.add(current)
 
         if len(visited) > max_symbols:
-            return False
+            return None
 
         for justification in engine.facts.get(current, []):
             if justification.rule is None:
