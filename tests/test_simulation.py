@@ -14,7 +14,9 @@ from src.simulation import (
     make_reports,
     close_road,
     create_scenario_graph,
-    check_scenario
+    check_scenario,
+    generate_scenario,
+    save_scenario
 )
 
 
@@ -182,3 +184,67 @@ def test_check_scenario_finds_problems():
     problems = check_scenario(bad_scenario, graph)
 
     assert len(problems) == 3
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_generated_scenarios_are_valid(seed):
+    scenario = generate_scenario(num_incidents=8, num_responders=5, seed=seed)
+    graph = create_scenario_graph(scenario)
+
+    assert check_scenario(scenario, graph) == []
+
+
+def test_generated_scenario_has_requested_size():
+    scenario = generate_scenario(num_incidents=6, num_responders=4, seed=1)
+
+    assert len(scenario["incidents"]) == 6
+    assert len(scenario["responders"]) == 4
+
+
+def test_same_seed_gives_same_scenario():
+    first = generate_scenario(seed=42)
+    second = generate_scenario(seed=42)
+
+    assert first == second
+
+
+def test_generated_scenario_always_has_als_and_fire_engine():
+    scenario = generate_scenario(num_incidents=3, num_responders=2, seed=5)
+
+    classes = [details["vehicle_class"] for details in scenario["responders"].values()]
+
+    assert "als_ambulance" in classes
+    assert "fire_engine" in classes
+
+
+def test_generated_scenario_rejects_zero_incidents():
+    with pytest.raises(ValueError):
+        generate_scenario(num_incidents=0)
+
+
+def test_generated_scenario_works_with_knowledge_base_and_routing():
+    scenario = generate_scenario(num_incidents=5, num_responders=5, seed=3)
+    graph = create_scenario_graph(scenario)
+    knowledge_base = EmergencyKnowledgeBase()
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+        assert assessment.priority in ["Low", "Medium", "High", "Critical"]
+
+    travel_times = calculate_travel_matrix(
+        graph,
+        responder_locations(scenario["responders"]),
+        incident_locations(scenario["incidents"])
+    )
+
+    assert set(travel_times.keys()) == set(scenario["responders"].keys())
+
+
+def test_save_and_load_scenario(monkeypatch, tmp_path):
+    # Save into a temporary folder so the real scenarios are not changed
+    monkeypatch.setattr("src.simulation.SCENARIO_FOLDER", str(tmp_path))
+
+    scenario = generate_scenario(seed=9)
+    save_scenario(scenario, "random_test")
+
+    assert load_scenario("random_test") == scenario

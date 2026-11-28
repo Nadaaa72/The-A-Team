@@ -1,7 +1,9 @@
 import copy
 import json
 import os
+import random
 
+from src import ontology as O
 from src.knowledge_base import IncidentReport
 from src.knowledge_graph import build_dispatch_ontology
 from src.sample_network import create_sample_network
@@ -195,3 +197,136 @@ def check_scenario(scenario, graph):
             problems.append(f"{incident_id} has an invalid report: {error}")
 
     return problems
+
+
+# Vehicle classes used when generating random responders
+VEHICLE_CLASSES = [
+    "als_ambulance",
+    "bls_ambulance",
+    "bls_ambulance",
+    "fire_engine",
+    "rescue_tender",
+    "aerial_ladder"
+]
+
+
+def random_report(rng):
+    """
+    Create a random but valid incident report using the ontology vocabulary.
+    """
+
+    incident_type = rng.choice(O.INCIDENT_TYPES)
+
+    if incident_type == "medical":
+        return {
+            "incident_type": "medical",
+            "casualties": rng.randint(1, 3),
+            "symptoms": [rng.choice(sorted(O.SYMPTOMS))]
+        }
+
+    if incident_type == "fire":
+        report = {
+            "incident_type": "fire",
+            "casualties": rng.randint(0, 2),
+            "hazards": rng.sample(["smoke", "gas_leak", "fire_spread"], rng.randint(1, 2)),
+            "building_type": rng.choice(sorted(O.BUILDING_TYPES)),
+            "occupied": rng.choice([True, False]),
+            "fire_size": rng.choice(O.FIRE_SIZES)
+        }
+
+        if report["casualties"] > 0:
+            report["symptoms"] = ["burns"]
+
+        return report
+
+    # Otherwise it is a road collision
+    report = {
+        "incident_type": "collision",
+        "casualties": rng.randint(1, 3),
+        "symptoms": [rng.choice(["fracture", "head_injury", "minor_injury", "severe_bleeding"])],
+        "trapped": rng.randint(0, 2),
+        "road_blocked": rng.choice([True, False]),
+        "vehicles_involved": rng.randint(1, 3)
+    }
+
+    if rng.random() < 0.3:
+        report["hazards"] = ["fuel_leak"]
+
+    return report
+
+
+def generate_scenario(num_incidents=5, num_responders=5, seed=None):
+    """
+    Generate a random scenario on Monike's road network.
+
+    Using the same seed always gives the same scenario,
+    so results can be repeated.
+    """
+
+    if num_incidents < 1 or num_responders < 1:
+        raise ValueError("A scenario needs at least one incident and one responder")
+
+    rng = random.Random(seed)
+    graph = create_sample_network()
+
+    # Incidents go on incident nodes, responders start at the other nodes
+    incident_nodes = []
+    base_nodes = []
+
+    for location in graph.get_locations():
+        if location.startswith("Incident"):
+            incident_nodes.append(location)
+        else:
+            base_nodes.append(location)
+
+    responders = {}
+    counts = {}
+
+    for i in range(num_responders):
+        # Always include one ALS ambulance and one fire engine
+        if i == 0:
+            vehicle_class = "als_ambulance"
+        elif i == 1:
+            vehicle_class = "fire_engine"
+        else:
+            vehicle_class = rng.choice(VEHICLE_CLASSES)
+
+        # Give each responder a readable ID, e.g. "Fire Engine 2"
+        label = vehicle_class.replace("_", " ").title()
+        label = label.replace("Als", "ALS").replace("Bls", "BLS")
+        counts[label] = counts.get(label, 0) + 1
+
+        responders[label + " " + str(counts[label])] = {
+            "location": rng.choice(base_nodes),
+            "vehicle_class": vehicle_class,
+            "available": True
+        }
+
+    incidents = {}
+
+    for i in range(1, num_incidents + 1):
+        incidents["Incident " + str(i)] = {
+            "location": rng.choice(incident_nodes),
+            "report": random_report(rng)
+        }
+
+    return {
+        "description": f"Random scenario (seed {seed}) with {num_incidents} incidents and {num_responders} responders.",
+        "responders": responders,
+        "incidents": incidents,
+        "closed_roads": []
+    }
+
+
+def save_scenario(scenario, name):
+    """
+    Save a scenario to data/scenarios/<name>.json so it can be loaded later.
+    """
+
+    path = os.path.join(SCENARIO_FOLDER, name + ".json")
+
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(scenario, file, indent=4, ensure_ascii=False)
+        file.write("\n")
+
+    return path
