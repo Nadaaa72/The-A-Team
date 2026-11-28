@@ -370,30 +370,43 @@ The knowledge base determines **what resources are required**, the pathfinding c
 
 ### 7.1 Simulation Environment and Data Representation
 
-<!-- Explain the structure and validation of synthetic incidents, responders, scenario inputs and graph modifications. -->
+The simulation (`src/simulation.py`) creates the input for the whole system: the incidents, the responders and any closed roads. Scenarios are stored as JSON files in `data/scenarios/`, so new ones can be added without changing code.
+
+It uses Monike's Dublin road network (Section 5.2), which has four bases (Mater Hospital, St James's Hospital, Dublin Fire Brigade HQ and Ambulance Base North) and three incident locations (Smithfield, O'Connell Street and Rathmines).
+
+A **responder** has a starting location, a vehicle class from Richard's ontology (for example `als_ambulance` or `fire_engine`) and whether it is available. An **incident** has a location and a report using the same fields as Richard's `IncidentReport`, such as type, casualties, symptoms and hazards. We agreed these formats as a group so the IDs are the same in every module.
+
+`close_road()` removes a road in both directions on a copy of the map, so the original network is never changed. `check_scenario()` lists any unknown locations, unknown vehicle classes or invalid reports before a scenario is used.
 
 ### 7.2 Predefined Scenarios
 
-| Scenario | Purpose |
-| :--- | :--- |
-| Normal | Establish baseline allocation under normal conditions. |
-| Resource shortage | Examine competing demands when available resources are insufficient. |
-| Specialist resources | Examine capability-specific requirements and limited specialist vehicles. |
-| Road closure | Examine changed reachability or travel times after a simulated road closure. |
+| Scenario | Inputs | What it tests |
+| :--- | :--- | :--- |
+| Normal | House fire, cardiac arrest and fracture; 4 responders (1 ALS, 2 BLS, 1 fire engine) | Baseline: enough responders for all 4 roles |
+| Resource shortage | 5 medical incidents, two of them Critical (cardiac arrest and stroke); same 4 responders | Two Critical incidents need ALS but only one ALS ambulance exists, and there are 5 roles for 4 responders |
+| Specialist resources | Collision with a trapped casualty and fuel leak, and a large high-rise fire; adds a rescue tender and an aerial ladder | Specialist capabilities, and a vehicle (the aerial ladder) that can fill two different roles |
+| Road closure | Same as normal, with the Mater Hospital to O'Connell Street road closed | Whether routing finds another route and how much longer it takes |
 
-<!-- Expand briefly with actual inputs and intended test conditions for each scenario. Put measured outcomes in Section 9.7. -->
+Measured results are in Section 9.7.
 
 ### 7.3 Random Scenario Generation
 
-<!-- Describe generate_scenario(), its inputs, seed, incident/responder generation and limitations. -->
+`generate_scenario(num_incidents, num_responders, seed)` creates random scenarios. Each incident is randomly a medical incident, fire or collision, and the details are filled in to suit that type (for example a fire gets a size, building type and hazards). Everything is picked from the ontology vocabulary, so every incident is valid. The first two responders are always an ALS ambulance and a fire engine so every scenario has something that can help. The rest are random, with BLS ambulances picked more often. We tested 300 seeds and every scenario was valid and ran through the knowledge base and routing without errors.
+
+The main limitation is that incident types are equally likely, which is probably not realistic (see Section 10.4).
 
 ### 7.4 Reproducibility and Experimental Design
 
-<!-- Explain how scenario inputs are controlled, how to reproduce a generated case and what comparison conditions are held constant. -->
+The same seed always produces the same scenario, so any generated case can be recreated by calling `generate_scenario()` with its seed (this is tested by `test_same_seed_gives_same_scenario`). In the evaluation, every algorithm is run on exactly the same assessments, responders and travel-time matrix, so the only thing that changes between runs is the algorithm.
 
 ### 7.5 Simulation Integration
 
-<!-- Explain how simulation data is passed to the knowledge base, graph, travel matrix, dispatch and evaluation. -->
+1. `make_reports()` turns each incident into an `IncidentReport` for the knowledge base.
+2. `create_scenario_graph()` builds the road network with any closed roads removed.
+3. `responder_locations()` and `incident_locations()` give the `{id: location}` format used by `calculate_travel_matrix()`.
+4. `available_responders()` passes only available responders to `dispatch()`.
+
+Because of these helper functions, none of the other modules had to be changed to use the simulation data. `src/evaluation.py` uses the same steps to run every experiment.
 
 ---
 
@@ -432,15 +445,45 @@ The knowledge base determines **what resources are required**, the pathfinding c
 
 ### 9.1 Evaluation Objectives
 
-<!-- Define the questions being tested: correctness of reasoning, routing and allocation; benefit of heuristics and CSP; behaviour under resource shortages; integration reliability. -->
+We wanted the evaluation to answer these questions:
+
+1. Do the reasoning, routing and allocation give correct results when they run together?
+2. Does A* find the same routes as Dijkstra while exploring fewer nodes?
+3. When does the CSP give a better allocation than greedy, and when is greedy good enough?
+4. How does the system behave when there aren't enough responders, when specialist vehicles are needed, or when a road is closed?
 
 ### 9.2 Experimental Methodology
 
-<!-- Record scenario names, sample sizes, random seeds, software/hardware environment where known, repeat counts, baseline algorithms, and commands. Compare algorithms on identical inputs. Distinguish repeated measurements from single runs. -->
+All experiments are in `src/evaluation.py` and can be run with:
+
+```bash
+python -m src.evaluation
+```
+
+This prints every results table and saves them as CSV files, with the charts, in `assets/evaluation/`.
+
+Each scenario goes through the same pipeline as the real system: knowledge base assessment, road closures, travel-time matrix, then `dispatch()` with CSP (backtracking with MRV and forward checking), plain backtracking and greedy. All three algorithms get exactly the same inputs.
+
+- **Predefined scenarios:** the 4 scenarios in Section 7.2.
+- **Random scenarios:** 40 scenarios with 5 incidents and 5 responders, using seeds 0 to 39.
+- **Repeats:** routing times are averaged over 20 runs per journey. Dispatch times are from a single run, so they are only a rough guide.
+- **Environment:** Python 3.14.2 on Windows 11.
 
 ### 9.3 Evaluation Metrics
 
-<!-- Define each metric: route cost, nodes explored, runtime, assigned/unassigned requirements, priority-specific unmet requirements, fully served incidents, double bookings, target response times and lexicographic score. Weighted travel time alone is not a fair comparison when coverage differs. -->
+| Metric | What it tells us |
+| :--- | :--- |
+| Roles assigned / unassigned | How many required roles got a responder |
+| Critical roles unmet | Roles at Critical incidents left without a responder |
+| Fully served incidents | Incidents where every role was covered |
+| Roles within target | Assigned responders that arrive within the incident's target response time |
+| Total travel time | All assigned travel times added up (minutes) |
+| Priority-weighted travel time | Each travel time multiplied by the priority rank (Low = 1 up to Critical = 4), added up |
+| Score | Lea's lexicographic score: unmet roles by priority (Critical first), then weighted travel time. Lower is better |
+| Double bookings | Responders given more than one role (should always be 0) |
+| Nodes explored / runtime | Search effort and time for each algorithm |
+
+When comparing CSP and greedy we use the full score, not weighted travel time on its own. Weighted travel time alone isn't fair if one algorithm covers fewer roles, because leaving a role empty would make its travel time look lower.
 
 ### 9.4 Pathfinding Evaluation
 
@@ -480,19 +523,45 @@ The knowledge base determines **what resources are required**, the pathfinding c
 
 #### Predefined Scenario Results
 
-<!-- Summarise actual results for normal, shortage, specialist and road closure scenarios. -->
+| Scenario | Roles assigned | Critical roles unmet | Roles within target | Total travel time (min) |
+| :--- | ---: | ---: | ---: | ---: |
+| Normal | 4 / 4 | 0 | 4 | 24 |
+| Shortage | 3 / 5 | 1 | 3 | 25 |
+| Specialist | 4 / 6 | 0 | 4 | 25 |
+| Road closure | 4 / 4 | 0 | 3 | 31 |
+
+CSP, plain backtracking and greedy gave the same allocation on all four scenarios, and there were no double bookings. Full results are in `assets/evaluation/dispatch.csv`.
 
 #### Seeded Random Scenario Results
 
-<!-- Report the actual number of generated cases and how often CSP is better, tied or worse than greedy under the full score. Include saved CSV/chart links where available. -->
+| Result (full score) | Scenarios |
+| :--- | ---: |
+| CSP better | 19 |
+| Tied | 21 |
+| Greedy better | 0 |
+
+![CSP vs greedy on 40 random scenarios](../assets/evaluation/random_dispatch.png)
+
+CSP was better in 19 of the 40 cases and never worse. Where it won, the weighted travel time was about 14% lower on average (21 lower), with the biggest gap in seed 32 (138 vs 198). In seed 11, CSP also left fewer High priority roles unmet (1 instead of 2). Full results are in `assets/evaluation/random_dispatch.csv`.
+
+The predefined scenarios tied because they have about one role per responder, so there is little competition. The random scenarios needed 9.8 roles on average for 5 responders, so about half the roles could not be covered and the choice of which ones to cover mattered. Greedy fills one role at a time with the nearest suitable responder, so it can use up a vehicle that a more urgent incident needs later. The CSP considers all the assignments together and avoids this.
 
 #### Resource Shortages and Response Targets
 
-<!-- Discuss unmet critical roles, capability shortages, target achievement and coverage. Capability supply counts can overlap because one vehicle may provide several capabilities but fill only one slot. -->
+![Capabilities needed vs responders able to provide them](../assets/evaluation/demand.png)
+
+In the **shortage** scenario, the cardiac arrest and the stroke both need an ALS ambulance but there is only one, so one Critical role was left unmet and only 3 of 5 roles were covered (60%). In the **specialist** scenario, three fire suppression roles compete for two vehicles, and one of them (the aerial ladder) is also needed for its ladder, so 4 of 6 roles were covered. Every assignment used a responder with the right capability according to the ontology.
+
+The supply counts in the chart can overlap, because one vehicle can provide several capabilities (an ALS ambulance also provides BLS) but can only fill one role. That's why we added an "all roles" row, which compares the total roles with the number of responders. It shows the shortage scenario is short overall (5 roles, 4 responders) even though BLS on its own doesn't look short.
 
 #### Road Closure Impact
 
-<!-- Compare before/after routing and allocation results; distinguish changed travel times from changes in assignment. -->
+| Responder | Incident | Before (min) | After (min) | Extra (min) |
+| :--- | :--- | ---: | ---: | ---: |
+| Ambulance 1 | Incident 2 | 5 | 12 | +7 |
+| Ambulance 1 | Incident 3 | 14 | 21 | +7 |
+
+Closing the Mater Hospital to O'Connell Street road changed travel times but **not the assignments**: the same responders were sent with and without the closure. Total travel time went from 24 to 31 minutes. The important change is Incident 2, a Critical cardiac arrest with an 8 minute target. Ambulance 1 is the only ALS ambulance, so it still has to go, but now takes 12 minutes and misses the target. Roles within target dropped from 4 to 3. One closed road was enough to miss a critical target because there was no other ALS ambulance to send.
 
 ### 9.8 End-to-End Integration Testing
 
@@ -541,7 +610,11 @@ The knowledge base determines **what resources are required**, the pathfinding c
 
 **Contributor:** Nada Abassi
 
-<!-- Synthetic inputs, representativeness of scenarios, seeds and limited empirical validation. -->
+- All inputs are synthetic and the map is small, with only three incident locations, so incidents sometimes share a location.
+- Random scenarios are valid but not always realistic. Incident types are equally likely, which probably isn't how real emergency calls are spread out.
+- Each scenario is one moment in time. Incidents don't arrive over time and responders don't become free again.
+- Roads are closed before dispatch. Closing a road while a responder is already travelling (dynamic replanning) wasn't implemented.
+- The random comparison uses 40 seeds of one size (5 incidents, 5 responders). We kept it small because plain backtracking gets slow with many roles, so the results haven't been tested on larger cases.
 
 ### 10.5 Integration Limitations
 
