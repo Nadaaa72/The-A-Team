@@ -1,0 +1,118 @@
+Inference trace for scenario: knowledge_intensive
+
+============================================================
+Incident Incident 1 (collision)
+Priority: Critical
+Target response: 8 minutes
+priority(Incident 1, Critical)  <= conflict_resolution: Highest-ranked priority candidate wins
+  priority_candidate(Incident 1, Critical)  <= cand_critical_life_threat: Immediate threat to life
+    life_threat(Incident 1)  <= life_threat_symptom_severe_bleeding: Life-threatening symptom: severe_bleeding
+      symptom(Incident 1, severe_bleeding)  [given]
+      (also supported by: life_threat_symptom_unconscious, life_threat_trapped_in_collision)
+  candidates considered: Critical, High, Medium
+Requirements:
+need(Incident 1, als, 1)  <= need_als: Advanced life support ambulance required
+  advanced_care(Incident 1)  <= life_threat_needs_advanced_care: Life-threatening incident requires advanced care
+    life_threat(Incident 1)  <= life_threat_symptom_severe_bleeding: Life-threatening symptom: severe_bleeding
+      symptom(Incident 1, severe_bleeding)  [given]
+      (also supported by: life_threat_symptom_unconscious, life_threat_trapped_in_collision)
+  (also supported by: critical_needs_advanced_care)
+need(Incident 1, bls, 2)  <= need_second_ambulance: Additional ambulance required for multiple casualties
+  multi_casualty(Incident 1)  <= multiple_casualties: Incident involves multiple casualties
+    casualties(Incident 1, 3)  [given]
+need(Incident 1, fire_suppression, 1)  <= need_fire_cover_fuel_leak: Fire suppression required due to fuel_leak
+  hazard(Incident 1, fuel_leak)  [given]
+need(Incident 1, hazmat, 1)  <= need_hazmat: Hazardous material response required
+  hazard(Incident 1, hazmat)  [given]
+need(Incident 1, rescue_tools, 1)  <= need_rescue_tools: Rescue equipment required for trapped people
+  entrapment(Incident 1)  <= entrapment_detected: People are trapped at the incident
+    trapped(Incident 1, 2)  [given]
+Incident 1:bls#1 replaced: an ALS unit also provides BLS capability
+
+Rules fired (18):
+  life_threat_symptom_severe_bleeding
+  casualties_need_ambulance
+  multiple_casualties
+  entrapment_detected
+  multiple_vehicles
+  escalating_hazard_fuel_leak
+  cand_medium_symptom_fracture
+  need_fire_cover_fuel_leak
+  need_hazmat
+  life_threat_needs_advanced_care
+  cand_critical_life_threat
+  cand_high_multi_casualty
+  need_bls
+  need_second_ambulance
+  need_rescue_tools
+  need_als
+  conflict_resolution
+  target_response_critical
+
+Forward chaining rounds:
+  Round 1: incident(Incident 1), incident_type(Incident 1, collision), casualties(Incident 1, 3), trapped(Incident 1, 2), vehicles_involved(Incident 1, 3), symptom(Incident 1, fracture), symptom(Incident 1, severe_bleeding), symptom(Incident 1, unconscious), hazard(Incident 1, fuel_leak), hazard(Incident 1, hazmat), road_blocked(Incident 1)
+  Round 2: life_threat(Incident 1), needs_ambulance(Incident 1), multi_casualty(Incident 1), entrapment(Incident 1), multi_vehicle(Incident 1), escalation(Incident 1), priority_candidate(Incident 1, Medium), need(Incident 1, fire_suppression, 1), need(Incident 1, hazmat, 1)
+  Round 3: advanced_care(Incident 1), priority_candidate(Incident 1, Critical), priority_candidate(Incident 1, High), need(Incident 1, bls, 1), need(Incident 1, bls, 2), need(Incident 1, rescue_tools, 1)
+  Round 4: need(Incident 1, als, 1)
+  Round 5: priority(Incident 1, Critical)
+  Round 6: target_response(Incident 1, 8)
+
+============================================================
+Incident Incident 2 (fire)
+Priority: Critical
+Target response: 8 minutes
+priority(Incident 2, Critical)  <= conflict_resolution: Highest-ranked priority candidate wins
+  priority_candidate(Incident 2, Critical)  <= cand_critical_life_threat: Immediate threat to life
+    life_threat(Incident 2)  <= life_threat_symptom_breathing_difficulty: Life-threatening symptom: breathing_difficulty
+      symptom(Incident 2, breathing_difficulty)  [given]
+      (also supported by: life_threat_trapped_in_fire)
+    (also supported by: cand_critical_occupied_fire)
+  candidates considered: Critical, High, Medium
+Requirements:
+need(Incident 2, aerial, 1)  <= need_aerial_ladder: High-rise fire requires aerial capability
+  incident_type(Incident 2, fire)  [given]
+  building(Incident 2, high_rise)  [given]
+need(Incident 2, als, 1)  <= need_als: Advanced life support ambulance required
+  advanced_care(Incident 2)  <= life_threat_needs_advanced_care: Life-threatening incident requires advanced care
+    life_threat(Incident 2)  <= life_threat_symptom_breathing_difficulty: Life-threatening symptom: breathing_difficulty
+      symptom(Incident 2, breathing_difficulty)  [given]
+      (also supported by: life_threat_trapped_in_fire)
+  (also supported by: critical_needs_advanced_care)
+need(Incident 2, fire_suppression, 1)  <= need_fire_engine: Fire suppression required
+  incident_type(Incident 2, fire)  [given]
+  (also supported by: need_fire_cover_gas_leak)
+need(Incident 2, fire_suppression, 2)  <= need_second_fire_engine: Large fire requires additional fire suppression
+  incident_type(Incident 2, fire)  [given]
+  fire_size(Incident 2, large)  [given]
+  (also supported by: critical_fire_additional_engine)
+need(Incident 2, rescue_tools, 1)  <= need_rescue_tools: Rescue equipment required for trapped people
+  entrapment(Incident 2)  <= entrapment_detected: People are trapped at the incident
+    trapped(Incident 2, 1)  [given]
+Incident 2:bls#1 replaced: an ALS unit also provides BLS capability
+
+Rules fired (17):
+  life_threat_symptom_breathing_difficulty
+  casualties_need_ambulance
+  entrapment_detected
+  occupied_high_rise
+  escalating_hazard_gas_leak
+  cand_high_large_fire
+  cand_medium_symptom_burns
+  need_fire_engine
+  need_second_fire_engine
+  need_aerial_ladder
+  life_threat_needs_advanced_care
+  cand_critical_life_threat
+  need_bls
+  need_rescue_tools
+  need_als
+  conflict_resolution
+  target_response_critical
+
+Forward chaining rounds:
+  Round 1: incident(Incident 2), incident_type(Incident 2, fire), casualties(Incident 2, 2), trapped(Incident 2, 1), vehicles_involved(Incident 2, 1), symptom(Incident 2, breathing_difficulty), symptom(Incident 2, burns), hazard(Incident 2, gas_leak), hazard(Incident 2, smoke), hazard(Incident 2, structural_collapse), building(Incident 2, high_rise), fire_size(Incident 2, large), occupied(Incident 2)
+  Round 2: life_threat(Incident 2), needs_ambulance(Incident 2), entrapment(Incident 2), high_occupancy_risk(Incident 2), escalation(Incident 2), priority_candidate(Incident 2, High), priority_candidate(Incident 2, Medium), need(Incident 2, fire_suppression, 1), need(Incident 2, fire_suppression, 2), need(Incident 2, aerial, 1)
+  Round 3: advanced_care(Incident 2), priority_candidate(Incident 2, Critical), need(Incident 2, bls, 1), need(Incident 2, rescue_tools, 1)
+  Round 4: need(Incident 2, als, 1)
+  Round 5: priority(Incident 2, Critical)
+  Round 6: target_response(Incident 2, 8)

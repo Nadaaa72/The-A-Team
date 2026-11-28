@@ -1,4 +1,14 @@
 scenario,capability,needed,responders_able,shortage
+competing_resources,aerial,1,1,False
+competing_resources,fire_suppression,2,3,False
+competing_resources,all roles,3,3,False
+knowledge_intensive,aerial,1,1,False
+knowledge_intensive,als,2,2,False
+knowledge_intensive,bls,1,3,False
+knowledge_intensive,fire_suppression,3,4,False
+knowledge_intensive,hazmat,1,3,False
+knowledge_intensive,rescue_tools,2,3,False
+knowledge_intensive,all roles,10,10,False
 normal,als,1,1,False
 normal,bls,2,3,False
 normal,fire_suppression,1,1,False
