@@ -40,6 +40,14 @@ On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` i
 
 ### Run the integrated AI pipeline
 
+Run all four predefined scenarios through the integrated pipeline from the repository root with the virtual environment active:
+
+```bash
+python -m src.integration
+```
+
+This prints the allocation results and metrics for each scenario. To inspect the individual components and their outputs in more detail, follow the Python example below.
+
 From the repository root with the virtual environment active, start Python:
 
 ```bash
