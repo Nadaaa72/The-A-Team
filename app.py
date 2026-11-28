@@ -1,8 +1,10 @@
+
 import streamlit as st
 import pandas as pd
 
 from src.integration import run_pipeline
 from src.dispatch import dispatch
+from src.simulation import list_scenarios
 
 
 # Page configuration
@@ -20,31 +22,60 @@ st.caption(
 )
 
 
+# Helper functions
+def format_name(name):
+    return name.replace("_", " ").title()
+
+
+capability_names = {
+    "bls": "Basic Life Support (BLS)",
+    "als": "Advanced Life Support (ALS)",
+    "fire_suppression": "Fire Suppression",
+    "rescue_tools": "Rescue Equipment",
+    "aerial": "Aerial Ladder",
+    "hazmat": "Hazardous Materials Response"
+}
+
+
+def format_capability(capability):
+    return capability_names.get(
+        capability,
+        format_name(capability)
+    )
+
+
 # Sidebar controls
 st.sidebar.header("Simulation Controls")
 
+scenarios = list_scenarios()
+
 scenario = st.sidebar.selectbox(
     "Emergency Scenario",
-    ["normal", "shortage", "specialist", "road_closure"]
+    scenarios,
+    index=scenarios.index("normal") if "normal" in scenarios else 0,
+    format_func=format_name
 )
 
 routing_algorithm = st.sidebar.selectbox(
     "Routing Algorithm",
-    ["astar", "dijkstra"]
+    ["astar", "dijkstra"],
+    format_func=lambda name: "A*" if name == "astar" else "Dijkstra"
 )
 
 dispatch_algorithm = st.sidebar.selectbox(
     "Dispatch Algorithm",
-    ["csp", "backtracking", "greedy"]
+    ["csp", "backtracking", "greedy"],
+    format_func=lambda name: "CSP" if name == "csp" else name.title()
 )
 
 run_simulation = st.sidebar.button(
     "Run Simulation",
-    type="primary"
+    type="primary",
+    use_container_width=True
 )
 
 
-# Execute the integrated AI system
+# Run the integrated AI system
 if run_simulation:
     with st.spinner("Running AI simulation..."):
 
@@ -54,8 +85,12 @@ if run_simulation:
             dispatch_algorithm=dispatch_algorithm
         )
 
+        # Remove comparison results from previous simulation
+        st.session_state.pop("comparison", None)
+        st.session_state.pop("comparison_assignments", None)
 
-# Wait until the user runs a simulation
+
+# Wait for simulation
 if "results" not in st.session_state:
     st.info("Select a scenario and click Run Simulation.")
     st.stop()
@@ -72,13 +107,14 @@ assignments = results["dispatch"]["assignments"]
 st.subheader("Simulation Overview")
 
 st.caption(
-    f"Scenario: {results['scenario_name']} | "
-    f"Routing: {results['routing_algorithm']} | "
-    f"Dispatch: {results['dispatch_algorithm']}"
+    f"Scenario: {format_name(results['scenario_name'])} | "
+    f"Routing: {results['routing_algorithm'].upper()} | "
+    f"Dispatch: {results['dispatch_algorithm'].upper()}"
 )
 
 total = metrics["total_requirements"]
 assigned = metrics["assigned_requirements"]
+unassigned = metrics["unassigned_requirements"]
 
 coverage = (assigned / total * 100) if total else 100
 
@@ -95,32 +131,61 @@ col2.metric(
 )
 
 col3.metric(
-    "Total Travel Time",
+    "Assigned Travel Time",
     f"{metrics['total_travel_time']} min"
 )
 
 col4.metric(
-    "Unassigned Requirements",
-    metrics["unassigned_requirements"]
+    "Unmet Requirements",
+    unassigned
 )
 
 st.progress(coverage / 100)
 
-if metrics["unassigned_requirements"] > 0:
-    st.warning("Some emergency requirements remain unfulfilled.")
+if unassigned > 0:
+    st.warning(
+        f"{assigned} of {total} resource requirements fulfilled. "
+        f"{unassigned} remain unassigned."
+    )
 else:
-    st.success("All emergency requirements fulfilled.")
+    st.success(
+        f"All {total} resource requirements fulfilled."
+    )
 
+st.caption(
+    "Travel time is the combined travel time of assigned responders. "
+    "Resource coverage does not guarantee response targets are met."
+)
 
-# Dispatch decisions
 st.divider()
-st.subheader("Dispatch Decisions")
 
-assignment_df = pd.DataFrame(assignments)
 
-if not assignment_df.empty:
-    st.dataframe(
-        assignment_df[
+# Main dashboard tabs
+dispatch_tab, reasoning_tab, routing_tab, comparison_tab = st.tabs([
+    "🚑 Dispatch",
+    "🧠 Reasoning",
+    "🗺️ Routing",
+    "📊 Comparison"
+])
+
+
+# --------------------------------------------------
+# TAB 1: DISPATCH
+# --------------------------------------------------
+
+with dispatch_tab:
+
+    st.subheader("Dispatch Decisions")
+
+    st.caption(
+        "Emergency resources allocated by the selected dispatch algorithm."
+    )
+
+    assignment_df = pd.DataFrame(assignments)
+
+    if not assignment_df.empty:
+
+        display_df = assignment_df[
             [
                 "incident_id",
                 "priority",
@@ -129,174 +194,377 @@ if not assignment_df.empty:
                 "travel_time",
                 "status"
             ]
-        ],
-        hide_index=True,
-        use_container_width=True
-    )
-else:
-    st.info("No resource assignments required.")
+        ].copy()
 
-
-# Knowledge base and reasoning
-# Knowledge base and reasoning
-st.divider()
-st.subheader("Knowledge Representation & Reasoning")
-
-st.caption(
-    "Explore how the knowledge base derives priorities "
-    "and resource requirements through forward chaining."
-)
-
-capability_names = {
-    "bls": "Basic Life Support (BLS)",
-    "als": "Advanced Life Support (ALS)",
-    "fire_suppression": "Fire Suppression",
-    "rescue_tools": "Rescue Equipment",
-    "aerial": "Aerial Ladder"
-}
-
-for assessment in results["assessments"]:
-
-    data = assessment.to_dict()
-
-    with st.expander(
-        f"{data['incident_id']} | "
-        f"{data['type'].title()} | "
-        f"{data['priority']} Priority"
-    ):
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric("Priority", data["priority"])
-
-        col2.metric(
-            "Response Target",
-            f"{data['target_response_minutes']} min"
+        display_df["capability"] = (
+            display_df["capability"].map(format_capability)
         )
 
-        col3.metric(
-            "Resources Required",
-            len(data["requirements"])
+        display_df["responder_id"] = (
+            display_df["responder_id"].fillna("Unassigned")
         )
 
-        # Required capabilities
-        capabilities = [
-            capability_names.get(
-                req["capability"],
-                req["capability"].replace("_", " ").title()
-            )
-            for req in data["requirements"]
-        ]
-
-        st.markdown("**Required Capabilities**")
-        st.write(" • ".join(capabilities) or "None")
-
-        st.caption(
-            f"{len(data['rules_fired'])} rules fired | "
-            f"{max(0, len(data['forward_chaining_rounds']) - 1)} "
-            "inference rounds"
-        )
-
-        # Separate reasoning details into tabs
-        tab1, tab2, tab3 = st.tabs([
-            "Forward Chaining",
-            "Rules Fired",
-            "Explanation"
-        ])
-
-        with tab1:
-
-            rounds = []
-
-            for number, facts in enumerate(
-                data["forward_chaining_rounds"]
-            ):
-                rounds.append({
-                    "Stage": (
-                        "Initial Facts" if number == 0
-                        else f"Round {number}"
-                    ),
-                    "Facts": "\n".join(facts)
-                })
-
-            st.dataframe(
-                pd.DataFrame(rounds),
-                hide_index=True,
-                use_container_width=True,
-                height=250
-            )
-
-        with tab2:
-
-            st.dataframe(
-                pd.DataFrame({
-                    "Rule": data["rules_fired"]
-                }),
-                hide_index=True,
-                use_container_width=True,
-                height=250
-            )
-
-        with tab3:
-
-            explanation = data["explanation"].replace(
-                "Incident Incident", "Incident", 1
-            )
-
-            st.code(
-                explanation,
-                language=None,
-                wrap_lines=True
-            )
-
-# Dispatch algorithm comparison
-st.divider()
-st.subheader("Dispatch Algorithm Comparison")
-
-st.caption(
-    "Compare allocation algorithms using identical "
-    "incident assessments, responders and travel times."
-)
-
-if st.button("Compare Algorithms"):
-
-    comparison = []
-
-    for algorithm in ["csp", "backtracking", "greedy"]:
-
-        output = dispatch(
-            results["assessments"],
-            results["responders"],
-            results["travel_times"],
-            algorithm=algorithm
-        )
-
-        m = output["metrics"]
-
-        comparison.append({
-            "Algorithm": algorithm.upper(),
-            "Assigned": m["assigned_requirements"],
-            "Unassigned": m["unassigned_requirements"],
-            "Travel Time (min)": m["total_travel_time"],
-            "Weighted Travel Time": m["weighted_travel_time"],
-            "Nodes Explored": m["nodes_explored"],
-            "Execution Time (ms)": round(
-                m["execution_time"] * 1000, 4
-            )
+        display_df = display_df.rename(columns={
+            "incident_id": "Incident",
+            "priority": "Priority",
+            "capability": "Required Capability",
+            "responder_id": "Assigned Responder",
+            "travel_time": "Travel Time (min)",
+            "status": "Status"
         })
 
-    comparison_df = pd.DataFrame(comparison)
+        st.dataframe(
+            display_df,
+            hide_index=True,
+            use_container_width=True
+        )
+
+        # Detailed explanations are optional
+        with st.expander("View Dispatch Explanations"):
+
+            for assignment in assignments:
+
+                responder = (
+                    assignment.get("responder_id")
+                    or "Unassigned"
+                )
+
+                st.markdown(
+                    f"**{assignment['incident_id']} — "
+                    f"{format_capability(assignment['capability'])}**"
+                )
+
+                st.write(f"Responder: {responder}")
+
+                st.write(
+                    assignment.get(
+                        "explanation",
+                        "No explanation available."
+                    )
+                )
+
+                st.divider()
+
+    else:
+        st.info("No resource assignments required.")
+
+
+# --------------------------------------------------
+# TAB 2: KNOWLEDGE REPRESENTATION AND REASONING
+# --------------------------------------------------
+
+with reasoning_tab:
+
+    st.subheader("Incident Assessment")
+
+    st.caption(
+        "The knowledge base uses forward chaining to infer "
+        "incident priorities and resource requirements."
+    )
+
+    for assessment in results["assessments"]:
+
+        data = assessment.to_dict()
+
+        with st.expander(
+            f"{data['incident_id']} | "
+            f"{data['type'].title()} | "
+            f"{data['priority']} Priority"
+        ):
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Priority",
+                data["priority"]
+            )
+
+            col2.metric(
+                "Response Target",
+                f"{data['target_response_minutes']} min"
+            )
+
+            col3.metric(
+                "Resources Required",
+                len(data["requirements"])
+            )
+
+            capabilities = [
+                format_capability(req["capability"])
+                for req in data["requirements"]
+            ]
+
+            st.markdown("**Required Capabilities**")
+
+            for capability in capabilities:
+                st.write(f"• {capability}")
+
+            inference_rounds = max(
+                0,
+                len(data["forward_chaining_rounds"]) - 1
+            )
+
+            st.caption(
+                f"{len(data['rules_fired'])} rules fired | "
+                f"{inference_rounds} inference rounds"
+            )
+
+            summary_tab, facts_tab, rules_tab = st.tabs([
+                "Summary",
+                "Forward Chaining",
+                "Rules Fired"
+            ])
+
+            # Simple human-readable summary
+            with summary_tab:
+
+                st.write(
+                    f"The knowledge base classified "
+                    f"{data['incident_id']} as a "
+                    f"{data['priority'].lower()} priority "
+                    f"{data['type'].lower()} incident."
+                )
+
+                st.write(
+                    f"The system inferred "
+                    f"{len(data['requirements'])} resource "
+                    f"requirements and a response target of "
+                    f"{data['target_response_minutes']} minutes."
+                )
+
+                st.write(
+                    f"This assessment was produced through "
+                    f"{inference_rounds} inference rounds "
+                    f"using {len(data['rules_fired'])} rules."
+                )
+
+                with st.expander("View Detailed Reasoning"):
+
+                    st.text(
+                        data["explanation"].replace(
+                            "Incident Incident",
+                            "Incident",
+                            1
+                        )
+                    )
+
+            # Display one fact per row
+            with facts_tab:
+
+                rows = []
+
+                for number, facts in enumerate(
+                    data["forward_chaining_rounds"]
+                ):
+
+                    stage = (
+                        "Initial Facts"
+                        if number == 0
+                        else f"Round {number}"
+                    )
+
+                    for fact in facts:
+
+                        rows.append({
+                            "Stage": stage,
+                            "Fact": fact
+                        })
+
+                st.dataframe(
+                    pd.DataFrame(rows),
+                    hide_index=True,
+                    use_container_width=True,
+                    height=350
+                )
+
+            # Rules activated by the knowledge base
+            with rules_tab:
+
+                st.dataframe(
+                    pd.DataFrame({
+                        "Rule Fired": data["rules_fired"]
+                    }),
+                    hide_index=True,
+                    use_container_width=True,
+                    height=300
+                )
+
+
+# --------------------------------------------------
+# TAB 3: SEARCH AND ROUTING
+# --------------------------------------------------
+
+with routing_tab:
+
+    st.subheader("Travel Time Matrix")
+
+    routing_name = (
+        "A*"
+        if results["routing_algorithm"] == "astar"
+        else "Dijkstra"
+    )
+
+    st.caption(
+        f"Travel times calculated using {routing_name}. "
+        "Each row represents a responder and each column "
+        "represents an emergency incident."
+    )
+
+    travel_df = pd.DataFrame.from_dict(
+        results["travel_times"],
+        orient="index"
+    )
+
+    travel_df.index.name = "Responder"
+
+    # Display unreachable routes clearly
+    travel_df = travel_df.replace(
+        float("inf"),
+        "Unreachable"
+    )
 
     st.dataframe(
-        comparison_df,
-        hide_index=True,
+        travel_df,
         use_container_width=True
     )
 
-    st.markdown("#### Resource Allocation Comparison")
-
-    st.bar_chart(
-        comparison_df.set_index("Algorithm")[
-            ["Assigned", "Unassigned"]
-        ]
+    st.caption(
+        "All travel times are measured in minutes. "
+        "Unreachable indicates that no valid route exists."
     )
+
+
+# --------------------------------------------------
+# TAB 4: ALGORITHM COMPARISON
+# --------------------------------------------------
+
+with comparison_tab:
+
+    st.subheader("Dispatch Algorithm Comparison")
+
+    st.caption(
+        "Compare CSP, basic backtracking and greedy allocation "
+        "using identical incidents, responders and travel times."
+    )
+
+    if st.button("Compare Algorithms", type="primary"):
+
+        comparison = []
+        comparison_assignments = {}
+
+        for algorithm in ["csp", "backtracking", "greedy"]:
+
+            output = dispatch(
+                results["assessments"],
+                results["responders"],
+                results["travel_times"],
+                algorithm=algorithm
+            )
+
+            m = output["metrics"]
+
+            total_required = m["total_requirements"]
+
+            algorithm_coverage = (
+                m["assigned_requirements"] / total_required * 100
+                if total_required
+                else 100
+            )
+
+            comparison.append({
+                "Algorithm": algorithm.upper(),
+                "Assigned": m["assigned_requirements"],
+                "Unassigned": m["unassigned_requirements"],
+                "Coverage (%)": round(algorithm_coverage, 1),
+                "Travel Time (min)": m["total_travel_time"],
+                "Weighted Travel Time": m["weighted_travel_time"],
+                "Optimisation Score": str(m.get("score", "N/A")),
+                "Nodes Explored": m["nodes_explored"],
+                "Execution Time (ms)": round(
+                    m["execution_time"] * 1000, 4
+                )
+            })
+
+            comparison_assignments[algorithm] = (
+                output["assignments"]
+            )
+
+        st.session_state["comparison"] = pd.DataFrame(
+            comparison
+        )
+
+        st.session_state["comparison_assignments"] = (
+            comparison_assignments
+        )
+
+    if "comparison" in st.session_state:
+
+        comparison_df = st.session_state["comparison"]
+
+        st.dataframe(
+            comparison_df,
+            hide_index=True,
+            use_container_width=True
+        )
+
+        st.markdown("#### Resource Allocation Comparison")
+
+        st.bar_chart(
+            comparison_df.set_index("Algorithm")[
+                ["Assigned", "Unassigned"]
+            ],
+            color=["#2E9E65", "#D9534F"],
+            horizontal=True,
+            stack=True
+        )
+
+        st.caption(
+            "Green represents fulfilled requirements. "
+            "Red represents unmet requirements."
+        )
+
+        st.caption(
+            "Nodes explored is not applicable to greedy allocation. "
+            "Execution times may vary between runs."
+        )
+
+        # Show exact assignments for each algorithm
+        with st.expander("View Individual Algorithm Assignments"):
+
+            for algorithm, algorithm_assignments in (
+                st.session_state["comparison_assignments"].items()
+            ):
+
+                st.markdown(f"**{algorithm.upper()}**")
+
+                algorithm_df = pd.DataFrame(
+                    algorithm_assignments
+                )
+
+                if not algorithm_df.empty:
+
+                    st.dataframe(
+                        algorithm_df[
+                            [
+                                "incident_id",
+                                "capability",
+                                "responder_id",
+                                "travel_time",
+                                "status"
+                            ]
+                        ].rename(columns={
+                            "incident_id": "Incident",
+                            "capability": "Capability",
+                            "responder_id": "Responder",
+                            "travel_time": "Travel Time (min)",
+                            "status": "Status"
+                        }),
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+    else:
+        st.info(
+            "Click Compare Algorithms to evaluate "
+            "the three dispatch approaches."
+        )

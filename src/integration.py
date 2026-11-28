@@ -1,16 +1,17 @@
+
 from src.simulation import (
     load_scenario,
     create_scenario_graph,
     check_scenario,
     make_reports,
     responder_locations,
-    incident_locations
+    incident_locations,
+    list_scenarios
 )
 
 from src.knowledge_base import EmergencyKnowledgeBase
 from src.travel_matrix import calculate_travel_matrix
 from src.dispatch import dispatch
-
 
 
 def run_pipeline(
@@ -51,7 +52,7 @@ def run_pipeline(
         algorithm=routing_algorithm
     )
 
-    # Allocate responders using CSP
+    # Allocate responders using the selected dispatch algorithm
     dispatch_result = dispatch(
         assessments,
         responders,
@@ -73,15 +74,10 @@ def run_pipeline(
     }
 
 
-
 if __name__ == "__main__":
 
-    scenarios = [
-        "normal",
-        "shortage",
-        "specialist",
-        "road_closure"
-    ]
+    # Automatically discover all available scenarios
+    scenarios = list_scenarios()
 
     for scenario in scenarios:
 
