@@ -23,7 +23,7 @@ from src.simulation import (
 def test_all_scenarios_are_listed():
     names = list_scenarios()
 
-    for name in ["normal", "shortage", "specialist", "road_closure"]:
+    for name in ["normal", "shortage", "specialist", "road_closure", "competing_resources", "knowledge_intensive"]:
         assert name in names
 
 
@@ -32,7 +32,7 @@ def test_unknown_scenario_raises_error():
         load_scenario("does_not_exist")
 
 
-@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure"])
+@pytest.mark.parametrize("name", ["normal", "shortage", "specialist", "road_closure", "competing_resources", "knowledge_intensive"])
 def test_every_scenario_is_valid(name):
     scenario = load_scenario(name)
     graph = create_scenario_graph(scenario)
@@ -248,3 +248,32 @@ def test_save_and_load_scenario(monkeypatch, tmp_path):
     save_scenario(scenario, "random_test")
 
     assert load_scenario("random_test") == scenario
+
+
+def test_knowledge_intensive_scenario_fires_many_rules():
+    scenario = load_scenario("knowledge_intensive")
+    knowledge_base = EmergencyKnowledgeBase()
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+
+        assert assessment.priority == "Critical"
+        assert len(assessment.rules_fired()) >= 15
+
+        # The ALS unit replaces the first BLS requirement (ontology inheritance)
+        superseded = [requirement.capability for requirement in assessment.superseded]
+        assert superseded == ["bls"]
+
+
+def test_knowledge_intensive_scenario_needs_specialist_capabilities():
+    scenario = load_scenario("knowledge_intensive")
+    knowledge_base = EmergencyKnowledgeBase()
+
+    capabilities = set()
+
+    for report in make_reports(scenario["incidents"]):
+        assessment = knowledge_base.assess(report)
+        capabilities.update(assessment.capability_counts().keys())
+
+    for capability in ["als", "aerial", "fire_suppression", "hazmat", "rescue_tools"]:
+        assert capability in capabilities
