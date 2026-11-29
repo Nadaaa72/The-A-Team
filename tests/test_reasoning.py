@@ -364,3 +364,76 @@ def test_guards_in_rules():
 
     assert engine.ask(("multi_casualty", "A")) is None
     assert engine.ask(("multi_casualty", "B")) is not None
+    
+    
+# Knowledge graph and ontology
+
+def test_ontology_inheritance_of_capabilities():
+    assert DISPATCH_ONTOLOGY.capabilities_of_class(
+        "als_ambulance"
+    ) == {"als", "bls"}
+
+    assert DISPATCH_ONTOLOGY.capabilities_of_class(
+        "aerial_ladder"
+    ) == {"aerial", "fire_suppression"}
+
+    assert "vehicle" in DISPATCH_ONTOLOGY.superclasses(
+        "aerial_ladder"
+    )
+
+
+def test_kg_select_bfs_and_transitive_location():
+    graph = KnowledgeGraph([
+        ("Alice", "enrolledIn", "AI101"),
+        ("Bob", "enrolledIn", "AI101"),
+        ("Charlie", "enrolledIn", "DS201"),
+        ("AI101", "taughtBy", "DrSmith"),
+        ("DrSmith", "worksAt", "UniversityX")
+    ])
+
+    students = []
+
+    for binding in graph.select([
+        ("?s", "enrolledIn", "AI101")
+    ]):
+        students.append(binding["?s"])
+
+    assert sorted(students) == ["Alice", "Bob"]
+
+    answer = graph.select([
+        ("Alice", "enrolledIn", "?c"),
+        ("?c", "taughtBy", "?t")
+    ])
+
+    assert answer == [{"?c": "AI101", "?t": "DrSmith"}]
+
+    path = graph.bfs_path("Alice", "UniversityX")
+
+    assert [triple[1] for triple in path] == [
+        "enrolledIn",
+        "taughtBy",
+        "worksAt"
+    ]
+
+    graph.add("Dublin", "locatedIn", "Ireland")
+    graph.add("Ireland", "locatedIn", "Europe")
+
+    assert set(graph.reachable(
+        "Dublin", "locatedIn"
+    )) == {"Ireland", "Europe"}
+
+    assert graph.bfs_path("UniversityX", "Alice") is None
+
+
+def test_ontology_answers_which_vehicles_can_fill_a_capability():
+    graph = DISPATCH_ONTOLOGY.copy()
+
+    graph.add("A1", "instanceOf", "als_ambulance")
+    graph.add("A2", "instanceOf", "bls_ambulance")
+    graph.add("L1", "instanceOf", "aerial_ladder")
+    graph.add("R1", "instanceOf", "rescue_tender")
+
+    assert graph.individuals_providing("bls") == ["A1", "A2"]
+    assert graph.individuals_providing("als") == ["A1"]
+    assert graph.individuals_providing("fire_suppression") == ["L1"]
+    assert graph.individuals_providing("hazmat") == ["R1"]
