@@ -1,0 +1,25 @@
+scenario,configuration,mrv,forward_checking,roles_needed,roles_assigned,score,nodes_explored,node_reduction_percent,median_time_ms,repeats,python_version,platform
+competing_resources,backtracking,False,False,3,3,"(0, 0, 0, 0, 40)",32,0.0,0.1703,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+competing_resources,mrv_only,True,False,3,3,"(0, 0, 0, 0, 40)",30,6.25,0.2009,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+competing_resources,forward_checking_only,False,True,3,3,"(0, 0, 0, 0, 40)",32,0.0,0.2089,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+competing_resources,mrv_and_forward_checking,True,True,3,3,"(0, 0, 0, 0, 40)",30,6.25,0.2352,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+knowledge_intensive,backtracking,False,False,10,10,"(0, 0, 0, 0, 324)",113844,0.0,436.7575,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+knowledge_intensive,mrv_only,True,False,10,10,"(0, 0, 0, 0, 324)",103023,9.51,545.243,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+knowledge_intensive,forward_checking_only,False,True,10,10,"(0, 0, 0, 0, 324)",113844,0.0,745.3942,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+knowledge_intensive,mrv_and_forward_checking,True,True,10,10,"(0, 0, 0, 0, 324)",103023,9.51,792.7976,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+normal,backtracking,False,False,4,4,"(0, 0, 0, 0, 70)",67,0.0,0.3238,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+normal,mrv_only,True,False,4,4,"(0, 0, 0, 0, 70)",61,8.96,0.3966,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+normal,forward_checking_only,False,True,4,4,"(0, 0, 0, 0, 70)",67,0.0,0.4295,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+normal,mrv_and_forward_checking,True,True,4,4,"(0, 0, 0, 0, 70)",61,8.96,0.4968,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+road_closure,backtracking,False,False,4,4,"(0, 0, 0, 0, 98)",67,0.0,0.3195,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+road_closure,mrv_only,True,False,4,4,"(0, 0, 0, 0, 98)",61,8.96,0.3939,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+road_closure,forward_checking_only,False,True,4,4,"(0, 0, 0, 0, 98)",67,0.0,0.4407,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+road_closure,mrv_and_forward_checking,True,True,4,4,"(0, 0, 0, 0, 98)",61,8.96,0.4664,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+shortage,backtracking,False,False,5,3,"(1, 0, 0, 1, 47)",109,0.0,0.4851,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+shortage,mrv_only,True,False,5,3,"(1, 0, 0, 1, 47)",103,5.5,0.755,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+shortage,forward_checking_only,False,True,5,3,"(1, 0, 0, 1, 47)",109,0.0,0.7123,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+shortage,mrv_and_forward_checking,True,True,5,3,"(1, 0, 0, 1, 47)",103,5.5,0.7877,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+specialist,backtracking,False,False,6,4,"(0, 2, 0, 0, 93)",149,0.0,0.7213,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+specialist,mrv_only,True,False,6,4,"(0, 2, 0, 0, 93)",143,4.03,0.9196,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+specialist,forward_checking_only,False,True,6,4,"(0, 2, 0, 0, 93)",149,0.0,0.9186,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
+specialist,mrv_and_forward_checking,True,True,6,4,"(0, 2, 0, 0, 93)",143,4.03,1.2976,10,3.14.6,macOS-26.5.2-x86_64-i386-64bit-Mach-O
