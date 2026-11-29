@@ -37,7 +37,36 @@ python -m pip install -r requirements.txt
 ```
 
 On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the corresponding virtual-environment commands above.
+### Run the interactive dashboard
 
+From the repository root, with the virtual environment active and all dependencies installed, run:
+
+```bash
+python -m streamlit run app.py
+```
+
+The dashboard should open automatically in your web browser. Alternatively, visit http://localhost:8501.
+
+#### Using the dashboard
+
+1. Select one of the six predefined emergency scenarios.
+2. Choose A* or Dijkstra as the routing algorithm.
+3. Choose CSP, basic backtracking or greedy as the dispatch algorithm.
+4. Click **Run Simulation**.
+5. Explore the results through the following tabs:
+
+| Tab | Functionality |
+| --- | --- |
+| Dispatch | Resource assignments, unmet requirements and response-target indicators |
+| Reasoning | Incident priorities, inferred requirements, rules fired and forward-chaining traces |
+| Routing | Travel-time matrix, interactive Folium map, selected routes and road closures |
+| Comparison | Compare allocation coverage, optimisation scores, travel times and search effort |
+
+![Interactive routing dashboard](assets/dashboard/normal_routing.png)
+
+The dashboard uses a simulated Dublin road network. An internet connection is required to display the OpenStreetMap background, but the underlying AI algorithms operate locally.
+
+To stop the dashboard, press `Ctrl+C` in the terminal.
 ### Run the integrated AI pipeline
 
 Run all four predefined scenarios through the integrated pipeline from the repository root with the virtual environment active:
@@ -298,16 +327,19 @@ The test suite includes route search, travel matrices, scenario generation, allo
 
 | Package | Purpose |
 | --- | --- |
-| `streamlit` | Dashboard framework |
-| `pandas` | Evaluation tables and CSV exports |
+| `streamlit` | Interactive dashboard framework |
+| `pandas` | Dashboard tables, evaluation tables and CSV exports |
 | `matplotlib` | Evaluation charts |
-| `pytest` | Automated tests |
+| `pytest` | Automated testing |
+| `folium` | Interactive geographical maps and route visualisation |
+| `streamlit-folium` | Integration of Folium maps into Streamlit |
 
 The core AI algorithms use Python's standard library.
 
 ```text
 The-A-Team/
 ├── README.md
+├── app.py             # Interactive Streamlitdashboard
 ├── requirements.txt
 ├── proposal/          # Original proposal and design diagrams
 ├── docs/              # Technical report
@@ -318,7 +350,7 @@ The-A-Team/
 └── presentation/      # Group presentation materials
 ```
 
-<!-- Hania: add the verified dashboard launch command, screenshot and interaction instructions when the integrated interface is merged. Link the revised proposal when it exists. -->
+
 
 ## Limitations
 
@@ -336,9 +368,8 @@ The-A-Team/
 | Richard Taiwo | [@richytaiwo](https://github.com/richytaiwo) | Ontology, knowledge graph, facts, inference rules, conflict resolution and reasoning explanations |
 | Monike Ozeias Santos | [@monikeoz](https://github.com/monikeoz) | Weighted road graph, A*, Dijkstra, travel matrix, routing benchmarks and tests |
 | Nada Abassi | [@Nadaaa72](https://github.com/Nadaaa72) | Scenario simulation, seeded generation, evaluation code, metrics and charts |
-| Hania Amear | [@HaniaAmear25](https://github.com/HaniaAmear25) | Assigned responsibility: dashboard, visualisation and system integration |
+| Hania Amear | [@HaniaAmear25](https://github.com/HaniaAmear25) | End-to-end system integration, component interfaces, scenario validation, integration regression tests, algorithm comparisons, reasoning explanations, response-target indicators and interactive Streamlit/Folium dashboard |
 
-<!-- Each member should verify their final contribution statement. Update Hania's entry with verified completed work before submission. -->
 
 ## References and AI acknowledgement
 

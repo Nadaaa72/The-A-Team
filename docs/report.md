@@ -114,19 +114,62 @@
 
 ### 3.1 Architecture Overview
 
-<!-- Insert a Mermaid diagram or original diagram of the implemented pipeline: simulation feeds knowledge reasoning and routing; inferred requirements, responder details and travel matrix feed dispatch; results feed the interface and evaluation. Verify the diagram against final code. -->
+The system follows a modular architecture in which independently developed AI components communicate through a central integration pipeline. This separates knowledge representation, search and constraint optimisation while allowing their outputs to contribute to a single emergency response decision.
+
+The `run_pipeline()` function coordinates component execution, ensuring that each stage receives the required information before producing outputs for subsequent stages.
+
+```mermaid
+flowchart TD
+    subgraph I["System Integration - run_pipeline()"]
+        A[Simulation and Scenario Data]
+        B[Knowledge Base - Forward Chaining]
+        C[Pathfinding - A* and Dijkstra]
+        D[CSP Dispatch]
+        E[Integrated Results]
+
+        A --> B
+        A --> C
+        A -->|Responder details| D
+        B -->|Priorities and requirements| D
+        C -->|Travel times| D
+        D --> E
+    end
+    E --> F[Interactive Dashboard]
+```
+
+*Figure: System architecture showing the flow of information between the AI components.*
 
 ### 3.2 System Components and Responsibilities
 
-<!-- Use a concise table of components, source files, AI techniques and responsibilities. -->
+| Component | Source Files | AI Technique | Responsibility |
+| :--- | :--- | :--- | :--- |
+| Simulation | `simulation.py` | Scenario modelling | Provides incidents, responders and environmental conditions. |
+| Knowledge Representation | `knowledge_base.py`, `ontology.py`, `rules.py`, `inference_engine.py`, `knowledge_graph.py`, `logic_checks.py` | Symbolic reasoning and forward chaining | Infers priorities, resource requirements and response targets. |
+| Pathfinding | `graph.py`, `pathfinding.py`, `travel_matrix.py` | A* and Dijkstra | Calculates shortest routes and travel times. |
+| Dispatch | `csp.py`, `dispatch.py` | Constraint satisfaction and optimisation | Allocates eligible responders while respecting constraints. |
+| Integration | `integration.py` | Component coordination | Validates inputs and connects AI modules through shared interfaces. |
+| Dashboard | `app.py` | Decision visualisation and explainability | Presents assignments, reasoning traces, routes and algorithm comparisons. |
+| Evaluation | `evaluation.py`, `tests/` | Experimental evaluation and testing | Measures algorithm performance and verifies system behaviour. |
 
 ### 3.3 Data Flow and Component Interfaces
 
-<!-- Describe concrete inputs and outputs, including incident assessments, capability requirements, responder locations, travel matrix indexing and dispatch results. Explain how integration works, not just how files are organised. -->
+The simulation module loads scenario data from JSON files containing incident reports, responder information and road closures. The integration pipeline validates these inputs against the road network before execution.
+
+Incident reports are converted into `IncidentReport` objects and passed to `EmergencyKnowledgeBase.assess_all()`. The resulting assessments contain incident priorities, response targets, inferred capability requirements and reasoning traces.
+
+The routing component receives the road graph and location dictionaries indexed by responder and incident identifiers. The `calculate_travel_matrix()` function returns nested dictionaries containing travel times in minutes. Unreachable destinations are represented by infinite travel costs.
+
+The `dispatch()` function receives the assessments, responder details and travel-time matrix. It returns assignments, incident-level outcomes and optimisation metrics.
+
+Consistent identifiers and capability names allow independently developed modules to exchange information without duplicating their underlying algorithms. The integration pipeline combines these outputs into a single result dictionary used by the dashboard and end-to-end integration tests. Individual AI components can also be evaluated independently.
 
 ### 3.4 Technologies and Repository Structure
 
-<!-- List actual dependencies and relevant directories. Link to README for detailed installation and run instructions. -->
+Python is used throughout the system, with JSON providing structured scenario data. Streamlit supports the interactive dashboard, Pandas presents tabular results, and Folium with streamlit-folium provides geographical visualisation. Matplotlib supports evaluation charts, while pytest enables automated testing.
+
+The repository separates implementation files in `src/`, scenario data in `data/scenarios/`, automated tests in `tests/`, documentation in `docs/` and visual outputs in `assets/`.
+
+Installation requirements and execution instructions are provided in the [README](../README.md).
 
 ---
 
@@ -767,7 +810,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | Monike Ozeias Santos | Pathfinding & Search | To be completed by Monike |
 | Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
 | Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
-| Hania Amear | Dashboard & System Integration | To be completed by Hania |
+| Hania Amear | System Integration, Testing & Dashboard Development |Designed and implemented the central integration pipeline connecting simulation, knowledge-based reasoning, pathfinding and CSP dispatch. Established consistent component interfaces, validated scenario inputs and developed end-to-end regression tests covering all six scenarios. Implemented algorithm comparisons, reasoning explanations, response-target indicators and interactive Folium route visualisations within the Streamlit dashboard. Contributed to system architecture, technical documentation and integration validation. |
 
 <!-- State actual completed work, important source/test files and integration contributions. Keep the contribution statement consistent with README. The individual 500–750 word reflection is a separate submission, not this section. -->
 
@@ -778,6 +821,11 @@ Future improvements could include automatic simulation updates, real-world road 
 **Contributors:** All team members  
 **Suggested length:** No word target; include only relevant sources actually used.
 
+- Streamlit (n.d.) *Streamlit Documentation*. Available at: https://docs.streamlit.io/
+- Folium (n.d.) *Folium Documentation*. Available at: https://python-visualization.github.io/folium/latest/
+- Pandas (n.d.) *Pandas Documentation*. Available at: https://pandas.pydata.org/docs/
+- pytest (n.d.) *pytest Documentation*. Available at: https://docs.pytest.org/
+- streamlit-folium (n.d.) *Streamlit-Folium Component*. Available at: https://github.com/randyzwitch/streamlit-folium
 <!-- Use one consistent academic reference style. Cite the module lectures/labs, AIMA textbook, relevant algorithm literature and software documentation where used. Link sources and acknowledge any adapted code, data or diagrams. Verify bibliographic details. -->
 
 ---
