@@ -148,3 +148,219 @@ def test_mass_casualty_requirements():
 
     assert assessment.priority == "Critical"
     assert expected <= roles(assessment)
+    
+    # Conflict resolution and validation
+
+def test_conflict_resolution_picks_highest_candidate():
+    report = IncidentReport(
+        "F2", "fire",
+        casualties=1,
+        occupied=True,
+        fire_size="medium"
+    )
+
+    assessment = kb.assess(report)
+    levels = set()
+
+    for fact in assessment.engine.query(
+        ("priority_candidate", "F2", "?l")
+    ):
+        levels.add(fact[2])
+
+    assert {"High", "Medium"} <= levels
+    assert assessment.priority == "High"
+    assert len(assessment.engine.query(("priority", "F2", "?p"))) == 1
+
+
+def test_priority_updates_on_reassessment():
+    report = IncidentReport(
+        "F3", "fire",
+        fire_size="small"
+    )
+
+    assert kb.assess(report).priority == "Medium"
+
+    updated_report = IncidentReport(
+        "F3", "fire",
+        fire_size="large",
+        occupied=True,
+        trapped=2
+    )
+
+    assert kb.assess(updated_report).priority == "Critical"
+
+
+def test_prioritise_order():
+    reports = [
+        IncidentReport("A", "collision"),
+        IncidentReport(
+            "B", "medical",
+            casualties=1,
+            symptoms={"cardiac_arrest"}
+        )
+    ]
+
+    assessments = kb.assess_all(reports)
+    ordered = kb.prioritise(assessments)
+
+    assert [assessment.incident_id for assessment in ordered] == ["B", "A"]
+
+
+def test_report_validation():
+    bad_reports = [
+        dict(incident_type="flood"),
+        dict(incident_type="medical", casualties=0),
+        dict(incident_type="fire", fire_size="huge"),
+        dict(incident_type="fire", hazards={"lava"}),
+        dict(
+            incident_type="medical",
+            casualties=1,
+            symptoms={"sneezing"}
+        )
+    ]
+
+    for kwargs in bad_reports:
+        try:
+            IncidentReport("X", **kwargs)
+            assert False, "Expected a ValueError for " + str(kwargs)
+
+        except ValueError:
+            pass
+        
+# Explanations
+
+def test_explanation_traces_rules():
+    report = IncidentReport(
+        "M4", "medical",
+        casualties=1,
+        symptoms={"unconscious"}
+    )
+
+    assessment = kb.assess(report)
+    explanation = assessment.explain()
+
+    expected = [
+        "priority(M4, Critical)",
+        "conflict_resolution",
+        "cand_critical_life_threat",
+        "life_threat_symptom",
+        "symptom(M4, unconscious)",
+        "[given]",
+        "need(M4, als, 1)"
+    ]
+
+    for token in expected:
+        assert token in explanation
+
+    assert len(assessment.to_dict()["forward_chaining_rounds"][0]) > 0
+
+
+# Forward chaining
+
+def test_forward_chaining_rounds_and_fixed_point():
+    rules = [
+        Rule(
+            "r1",
+            [("fever", "?p"), ("cough", "?p")],
+            [("resp", "?p")]
+        ),
+        Rule(
+            "r2",
+            [("resp", "?p"), ("sore_throat", "?p")],
+            [("assess", "?p")]
+        ),
+        Rule(
+            "r3",
+            [("assess", "?p")],
+            [("advice", "?p")]
+        )
+    ]
+
+    engine = InferenceEngine(rules)
+
+    engine.assert_facts([
+        ("fever", "Alice"),
+        ("cough", "Alice"),
+        ("sore_throat", "Alice")
+    ])
+
+    engine.run()
+
+    assert engine.rounds[1] == [("resp", "Alice")]
+    assert engine.rounds[2] == [("assess", "Alice")]
+    assert engine.rounds[3] == [("advice", "Alice")]
+    assert engine.step() == []
+
+
+def test_missing_fact_means_not_derivable_not_false():
+    rule = Rule(
+        "r1",
+        [("fever", "?p"), ("cough", "?p")],
+        [("resp", "?p")]
+    )
+
+    engine = InferenceEngine([rule])
+
+    engine.assert_fact(("fever", "Bob"))
+    engine.run()
+
+    assert not engine.holds(("resp", "Bob"))
+    assert engine.ask(("resp", "Bob")) is None
+
+
+# Backward proof tracing
+
+def test_backward_chaining_proves_goal():
+    report = IncidentReport(
+        "F1", "fire",
+        casualties=1,
+        trapped=1,
+        occupied=True,
+        building_type="high_rise"
+    )
+
+    assessment = kb.assess(report)
+
+    node = assessment.engine.ask(
+        ("priority_candidate", "F1", "Critical")
+    )
+
+    assert node is not None
+    assert node.rule_name.startswith("cand_critical")
+
+    assert assessment.engine.ask(
+        ("priority_candidate", "F1", "Low")
+    ) is None
+
+    assert assessment.engine.ask(
+        ("need", "F1", "aerial", 1)
+    ) is not None
+
+    assert assessment.engine.ask(
+        ("symptom", "F1", "chest_pain")
+    ) is None
+
+    assert "life_threat_trapped_in_fire" in assessment.prove(
+        ("life_threat", "F1")
+    )
+
+
+def test_guards_in_rules():
+    rule = Rule(
+        "multi",
+        [("casualties", "?i", "?n")],
+        [("multi_casualty", "?i")],
+        guards=[("?n", ">=", 3)]
+    )
+
+    engine = InferenceEngine([rule])
+
+    engine.assert_facts([
+        ("casualties", "A", 2),
+        ("casualties", "B", 5)
+    ])
+
+    engine.run()
+
+    assert engine.ask(("multi_casualty", "A")) is None
+    assert engine.ask(("multi_casualty", "B")) is not None
