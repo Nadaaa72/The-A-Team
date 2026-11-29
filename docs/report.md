@@ -419,23 +419,58 @@ Because of these helper functions, none of the other modules had to be changed t
 
 ### 8.1 Integration Design
 
-<!-- Explain how the components are wired together and how data structures/interfaces are kept consistent. Identify actual entry point(s). -->
+System integration was implemented in src/integration.py through a central run_pipeline() function, connecting simulation, knowledge representation, pathfinding and constraint satisfaction. Consistent incident identifiers, responder identifiers and capability names ensure compatibility between components. The modular design allows individual algorithms to be modified and tested independently. The pipeline returns incident assessments, road network data, travel times, assignments and performance metrics for dashboard presentation.
 
 ### 8.2 End-to-End System Execution
 
-<!-- Describe the actual execution workflow and link the run instructions in README. Explain any handling of empty inputs, errors or unavailable resources that is implemented. -->
+The pipeline loads and validates the selected scenario before constructing incident reports for knowledge-based assessment. Forward chaining determines incident priorities, response targets and resource requirements. A* or Dijkstra calculates responder-to-incident travel times, which are passed to the selected dispatch algorithm alongside assessments and responder information.
+
+Invalid scenarios raise an error, while unavailable responders and insufficient resources are handled through dispatch constraints. Execution instructions are provided in the README.
 
 ### 8.3 Dashboard and User Interaction
 
-<!-- Describe the actual interface, scenario/algorithm selection and relevant outputs. Include a genuine screenshot after integration. Avoid lengthy descriptions of styling. -->
+An interactive dashboard was developed in app.py using Streamlit, Pandas and Folium. Users can select six predefined scenarios, two routing algorithms and three dispatch approaches: CSP, basic backtracking and greedy.
+
+Four tabs present Dispatch, Reasoning, Routing and Comparison outputs. The interactive Folium map displays incident locations, responders, simulated road connections, selected routes and road closures over an OpenStreetMap background.
 
 ### 8.4 Decision Explanations and System Outputs
 
-<!-- Show how the interface exposes priorities, inferred requirements, travel times, allocations, unmet requirements and explanations, as supported by the final implementation. -->
+The dashboard supports explainable AI by displaying inferred priorities, resource requirements, forward-chaining rounds, fired rules and assignment explanations. Response-target indicators identify successful, delayed and unassigned responses.
+
+The comparison tab evaluates dispatch algorithms using identical assessments, responders and travel times, presenting resource coverage, optimisation scores, search nodes and execution times.
 
 ### 8.5 Complete Worked System Example
 
-<!-- Use one real successful run. Show input facts -> fired rules -> priority and requirements -> travel matrix -> CSP eligibility and assignment -> final output. Include actual values and explain how all five contributions interact. Reference Sections 4.9 and 6.6 rather than copying them. -->
+In the normal scenario, Incident 2 represents a medical emergency at O'Connell Street involving one casualty experiencing cardiac arrest.
+
+Forward chaining identifies a life-threatening condition, infers an Advanced Life Support (ALS) requirement and assigns Critical priority with an eight-minute response target. The knowledge-based reasoning process is explained in Section 4.9.
+
+A* produces the following travel-time matrix:
+
+| Responder | Incident 1 | Incident 2 | Incident 3 |
+| :--- | ---: | ---: | ---: |
+| Ambulance 1 | 8 | 5 | 14 |
+| Ambulance 2 | 13 | 15 | 7 |
+| Ambulance 3 | 7 | 6 | 15 |
+| Fire Engine 1 | 5 | 7 | 15 |
+
+*All travel times are measured in minutes.*
+
+CSP assigns Ambulance 1 to Incident 2 because it is available and possesses the required ALS capability. Section 6.6 discusses the justification for CSP and its advantages over greedy allocation.
+
+The integrated system satisfies all four resource requirements, achieving 100% coverage with a combined travel time of 24 minutes.
+
+Under the road closure scenario, Ambulance 1's travel time increases from five to twelve minutes. The dashboard highlights the alternative route and missed response target.
+
+This demonstrates how simulation, knowledge representation, pathfinding, constraint satisfaction and dashboard integration work together to produce and explain emergency response decisions.
+
+![Normal scenario routing](../assets/dashboard/normal_routing.png)
+
+*Figure: Normal scenario showing the five-minute route to Incident 2.*
+
+![Road closure scenario routing](../assets/dashboard/road_closure_routing.png)
+
+*Figure: Alternative route following a road closure, increasing travel time to twelve minutes.*
 
 ---
 
@@ -593,7 +628,32 @@ The closure changed travel times but not the assignments. Incident 2 is a Critic
 
 **Contributor:** Hania Amear
 
-<!-- Verify that the actual entry point runs and outputs match the underlying component results. Record real integration test cases and outcomes. -->
+End-to-end integration testing verified that the simulation, knowledge base, pathfinding and dispatch components exchange data correctly through the `run_pipeline()` function in `src/integration.py`.
+
+The integration tests in `tests/test_integration.py` check the following:
+
+| Test Case | Expected Outcome | Result |
+| :--- | :--- | :--- |
+| Predefined scenarios | All six scenarios execute successfully | Passed |
+| Responder allocation | No responder is assigned more than once | Passed |
+| Critical incident | An eligible ALS ambulance is assigned | Passed |
+| Road closure | Travel time increases when a road becomes unavailable | Passed |
+| Specialist requirements | Responders satisfy the required specialist capabilities | Passed |
+| Competing resources | CSP satisfies 3/3 requirements compared with greedy's 2/3 | Passed |
+| Knowledge-intensive scenario | Correct priorities and resource requirements are inferred | Passed |
+| Routing consistency | A* and Dijkstra produce equivalent travel times in the normal scenario | Passed |
+
+The complete pipeline was executed using:
+
+```bash
+python -m src.integration
+```
+
+All six scenarios executed successfully, with results consistent with the scenario-based evaluation in Section 9.7.
+
+Manual dashboard testing also confirmed correct route visualisation, road closure highlighting and updated travel times.
+
+Following the integration of the latest team changes, all 157 automated tests passed in 10.76 seconds, confirming successful component integration. Further automated testing details are provided in Section 9.9.
 
 ### 9.9 Automated Test Suite
 
@@ -673,7 +733,13 @@ Overall the system did what we set out to do. All the components work together, 
 
 **Contributor:** Hania Amear
 
-<!-- Describe genuine limitations of the final integrated application and interface. -->
+The dashboard operates on individual simulation snapshots, requiring users to rerun the pipeline when scenarios or algorithms change.
+
+The Folium map visualises simulated graph connections rather than verified street-level navigation. Its OpenStreetMap background also requires internet access.
+
+Response-target indicators identify delays after resource allocation but do not enforce response deadlines during dispatch.
+
+Future improvements could include automatic simulation updates, real-world road network integration and more detailed error handling within the dashboard.
 
 ### 10.6 Future Improvements
 
