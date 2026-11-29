@@ -15,16 +15,102 @@ from src.pathfinding import astar, dijkstra
 # Page configuration
 st.set_page_config(
     page_title="Emergency Response AI",
-    page_icon="🚨",
     layout="wide"
 )
 
-st.title("🚨 Emergency Response AI Command Centre")
+# Dashboard styling
+st.markdown("""
+<style>
+    .stApp {
+        background-color: #0f172a;
+        color: #e2e8f0;
+    }
 
-st.caption(
-    "Knowledge-driven emergency assessment, "
-    "intelligent routing and resource allocation."
-)
+    html, body, .stApp, .stMarkdown, .stButton button {
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Segoe UI', Arial, sans-serif !important;
+        color: #f1f5f9 !important;
+        font-weight: 600 !important;
+    }
+
+    h1 {
+        font-size: 2.1rem !important;
+        letter-spacing: -0.5px;
+    }
+
+    h2, h3 {
+        font-size: 1.35rem !important;
+    }
+
+    [data-testid="stSidebar"] {
+        background-color: #162033;
+    }
+
+    [data-testid="stHeader"] {
+        background-color: #0f172a;
+    }
+
+    [data-testid="stMetric"] {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #f8fafc;
+        font-weight: 600;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #cbd5e1;
+    }
+
+    .stButton button[kind="primary"] {
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 7px;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 12px;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        color: #cbd5e1 !important;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 12px 20px;
+    }
+
+    .stTabs [aria-selected="true"] {
+        color: #60a5fa !important;
+    }
+
+    [data-testid="stExpander"] {
+        background-color: #1e293b;
+        border-radius: 8px;
+    }
+
+    .block-container {
+        padding-top: 2.5rem;
+        padding-bottom: 2rem;
+    }
+    
+    [data-testid="stSidebar"],
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="collapsedControl"] {
+        display: none;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+st.title("Emergency Response AI")
+st.caption("Incident assessment, routing and resource allocation")
 
 
 # Helper functions
@@ -48,38 +134,85 @@ def format_capability(capability):
         format_name(capability)
     )
 
+def format_fact(fact):
+    fact = str(fact)
 
-# Sidebar controls
-st.sidebar.header("Simulation Controls")
+    if "(" not in fact or not fact.endswith(")"):
+        return fact.replace("_", " ")
 
-scenarios = list_scenarios()
+    predicate, arguments = fact.split("(", 1)
 
-scenario = st.sidebar.selectbox(
-    "Emergency Scenario",
-    scenarios,
-    index=scenarios.index("normal") if "normal" in scenarios else 0,
-    format_func=format_name
-)
+    values = [
+        value.strip()
+        for value in arguments[:-1].split(",")
+    ]
 
-st.sidebar.info(load_scenario(scenario)["description"])
+    labels = {
+        "incident_type": "Emergency type",
+        "casualties": "Casualties",
+        "trapped": "People trapped",
+        "vehicles_involved": "Vehicles involved",
+        "symptom": "Reported symptom",
+        "hazard": "Hazard",
+        "building": "Building type",
+        "fire_size": "Fire size",
+        "occupied": "Building occupied",
+        "priority": "Priority",
+        "target_response": "Response target"
+    }
 
-routing_algorithm = st.sidebar.selectbox(
-    "Routing Algorithm",
-    ["astar", "dijkstra"],
-    format_func=lambda name: "A*" if name == "astar" else "Dijkstra"
-)
+    label = labels.get(
+        predicate,
+        predicate.replace("_", " ").capitalize()
+    )
 
-dispatch_algorithm = st.sidebar.selectbox(
-    "Dispatch Algorithm",
-    ["csp", "backtracking", "greedy"],
-    format_func=lambda name: "CSP" if name == "csp" else name.title()
-)
+    if len(values) > 1:
+        detail = ", ".join(values[1:])
+        detail = detail.replace("_", " ")
 
-run_simulation = st.sidebar.button(
-    "Run Simulation",
-    type="primary",
-    use_container_width=True
-)
+        return f"{label}: {detail}"
+
+    return f"{label}: {values[0]}"
+
+
+with st.container(border=True):
+
+    st.subheader("Simulation Settings")
+
+    scenarios = list_scenarios()
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        scenario = st.selectbox(
+            "Emergency Scenario",
+            scenarios,
+            index=scenarios.index("normal")
+            if "normal" in scenarios else 0,
+            format_func=format_name
+        )
+
+    with col2:
+        routing_algorithm = st.selectbox(
+            "Routing Algorithm",
+            ["astar", "dijkstra"],
+            format_func=lambda name:
+                "A*" if name == "astar" else "Dijkstra"
+        )
+
+    with col3:
+        dispatch_algorithm = st.selectbox(
+            "Dispatch Algorithm",
+            ["csp", "backtracking", "greedy"],
+            format_func=lambda name:
+                "CSP" if name == "csp" else name.title()
+        )
+
+    run_simulation = st.button(
+        "Run Simulation",
+        type="primary",
+        use_container_width=True
+    )
 
 
 # Run the integrated AI system
@@ -148,7 +281,7 @@ col4.metric(
     unassigned
 )
 
-st.progress(coverage / 100)
+
 
 if unassigned > 0:
     st.warning(
@@ -170,10 +303,10 @@ st.divider()
 
 # Main dashboard tabs
 dispatch_tab, reasoning_tab, routing_tab, comparison_tab = st.tabs([
-    "🚑 Dispatch",
-    "🧠 Reasoning",
-    "🗺️ Routing",
-    "📊 Comparison"
+    "Dispatch",
+    "Reasoning",
+    "Routing",
+    "Comparison"
 ])
 
 
@@ -201,13 +334,104 @@ with dispatch_tab:
             "Resources": f"{covered}/{required}",
             "Status": "Fully covered" if covered == required else "Partial" if covered else "Unserved"
         })
-    st.dataframe(pd.DataFrame(incident_rows), hide_index=True, use_container_width=True)
+        # Visual incident cards
+    priority_colours = {
+        "critical": "#f87171",
+        "high": "#fbbf24",
+        "medium": "#60a5fa",
+        "low": "#4ade80"
+    }
 
-    st.subheader("Dispatch Decisions")
+    for incident in incident_rows:
 
-    st.caption(
-        "Emergency resources allocated by the selected dispatch algorithm."
-    )
+        incident_id = incident["Incident"]
+
+        roles = [
+            a for a in assignments
+            if a["incident_id"] == incident_id
+        ]
+
+        required = len(
+            assessment_data[incident_id]["requirements"]
+        )
+
+        covered = sum(
+            a["status"] == "assigned" for a in roles
+        )
+
+        progress = covered / required if required else 1
+
+        priority_colour = priority_colours.get(
+            incident["Priority"].lower(),
+            "#cbd5e1"
+        )
+
+        status_colour = (
+            "#4ade80" if covered == required
+            else "#fbbf24" if covered
+            else "#f87171"
+        )
+
+        with st.container(border=True):
+
+            left, right = st.columns([3, 1])
+
+            with left:
+                st.markdown(f"### {incident_id}")
+
+                st.write(
+                    f"{incident['Type']} | "
+                    f"{incident['Location']}"
+                )
+
+            with right:
+                st.markdown(
+                    f"<span style='color:{priority_colour};"
+                    f"font-weight:600;'>"
+                    f"{escape(incident['Priority'])} priority"
+                    f"</span>",
+                    unsafe_allow_html=True
+                )
+
+            st.markdown(
+                f"<span style='color:{status_colour};"
+                f"font-weight:600;'>"
+                f"{escape(incident['Status'])}</span>"
+                f" | {covered} of {required} resources",
+                unsafe_allow_html=True
+            )
+
+            st.progress(progress)
+
+            for role in roles:
+
+                capability = format_capability(
+                    role["capability"]
+                )
+
+                if role["status"] == "assigned":
+
+                    st.write(
+                        f"✓ {role['responder_id']} | "
+                        f"{capability} | "
+                        f"{role['travel_time']} min"
+                    )
+
+                else:
+                    st.markdown(
+                        f":red[Unassigned: {capability}]"
+                    )
+
+    with st.expander("View incident table"):
+        st.dataframe(
+            pd.DataFrame(incident_rows),
+            hide_index=True,
+            use_container_width=True
+        )
+
+    st.subheader("Detailed Resource Allocation")
+
+    
 
     assignment_df = pd.DataFrame(assignments)
 
@@ -312,34 +536,50 @@ with reasoning_tab:
     st.subheader("Incident Assessment")
 
     st.caption(
-        "The knowledge base uses forward chaining to infer "
-        "incident priorities and resource requirements."
+        "How the knowledge base determines priorities "
+        "and required resources."
     )
+
+    priority_colours = {
+        "critical": "#f87171",
+        "high": "#fbbf24",
+        "medium": "#60a5fa",
+        "low": "#4ade80"
+    }
 
     for assessment in results["assessments"]:
 
         data = assessment.to_dict()
+        rounds = data["forward_chaining_rounds"]
+
+        colour = priority_colours.get(
+            data["priority"].lower(),
+            "#cbd5e1"
+        )
 
         with st.expander(
             f"{data['incident_id']} | "
-            f"{data['type'].title()} | "
+            f"{format_name(data['type'])} | "
             f"{data['priority']} Priority"
         ):
 
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric(
-                "Priority",
-                data["priority"]
+            st.markdown(
+                f"<span style='color:{colour};"
+                f"font-size:22px;font-weight:600;'>"
+                f"{escape(data['priority'])} priority"
+                f"</span>",
+                unsafe_allow_html=True
             )
 
-            col2.metric(
-                "Response Target",
+            c1, c2 = st.columns(2)
+
+            c1.metric(
+                "Response target",
                 f"{data['target_response_minutes']} min"
             )
 
-            col3.metric(
-                "Resources Required",
+            c2.metric(
+                "Resources required",
                 len(data["requirements"])
             )
 
@@ -348,68 +588,99 @@ with reasoning_tab:
                 for req in data["requirements"]
             ]
 
-            st.markdown("**Required Capabilities**")
+            st.markdown("**Required capabilities**")
+            st.write(" | ".join(capabilities))
 
-            for capability in capabilities:
-                st.write(f"• {capability}")
+            st.divider()
 
-            inference_rounds = max(
-                0,
-                len(data["forward_chaining_rounds"]) - 1
+            st.markdown("**Reasoning process**")
+
+            # Initial facts
+            with st.container(border=True):
+
+                st.markdown("**1. Initial facts**")
+
+                if rounds:
+                    columns = st.columns(2)
+
+                    for i, fact in enumerate(rounds[0]):
+                        with columns[i % 2]:
+                            st.write(format_fact(fact))
+
+            st.markdown(
+                "<div style='text-align:center;"
+                "color:#60a5fa;font-size:20px;'>↓</div>",
+                unsafe_allow_html=True
             )
 
-            st.caption(
-                f"{len(data['rules_fired'])} rules fired | "
-                f"{inference_rounds} inference rounds"
+            # Forward chaining
+            with st.container(border=True):
+
+                st.markdown("**2. Forward chaining**")
+
+                st.write(
+                    f"{max(0, len(rounds) - 1)} inference rounds | "
+                    f"{len(data['rules_fired'])} rules fired"
+                )
+
+                st.caption(
+                    "Rules are applied to derive new facts."
+                )
+
+            st.markdown(
+                "<div style='text-align:center;"
+                "color:#60a5fa;font-size:20px;'>↓</div>",
+                unsafe_allow_html=True
             )
 
-            summary_tab, facts_tab, rules_tab = st.tabs([
-                "Summary",
-                "Forward Chaining",
-                "Rules Fired"
-            ])
+            # Final outcome
+            with st.container(border=True):
 
-            # Simple human-readable summary
-            with summary_tab:
+                st.markdown("**3. Assessment outcome**")
 
-                st.write(
-                    f"The knowledge base classified "
-                    f"{data['incident_id']} as a "
-                    f"{data['priority'].lower()} priority "
-                    f"{data['type'].lower()} incident."
+                st.markdown(
+                    f"<span style='color:{colour};"
+                    f"font-weight:600;'>"
+                    f"{escape(data['priority'])} priority"
+                    f"</span>",
+                    unsafe_allow_html=True
                 )
 
-                st.write(
-                    f"The system inferred "
-                    f"{len(data['requirements'])} resource "
-                    f"requirements and a response target of "
-                    f"{data['target_response_minutes']} minutes."
+            # Detailed inference rounds
+            with st.expander("View inference rounds"):
+
+                for number, facts in enumerate(rounds[1:], 1):
+
+                    st.markdown(f"**Round {number}**")
+
+                    for fact in facts:
+                        st.write(f"• {format_fact(fact)}")
+
+            # Applied rules
+            with st.expander("View applied rules"):
+
+                st.dataframe(
+                    pd.DataFrame({
+                        "Rule": data["rules_fired"]
+                    }),
+                    hide_index=True,
+                    use_container_width=True
                 )
 
-                st.write(
-                    f"This assessment was produced through "
-                    f"{inference_rounds} inference rounds "
-                    f"using {len(data['rules_fired'])} rules."
-                )
+            # Original technical evidence
+            with st.expander("View technical details"):
 
-                with st.expander("View Detailed Reasoning"):
-
-                    st.text(
-                        data["explanation"].replace(
-                            "Incident Incident",
-                            "Incident",
-                            1
-                        )
+                st.text(
+                    data["explanation"].replace(
+                        "Incident Incident",
+                        "Incident",
+                        1
                     )
-
-            # Display one fact per row
-            with facts_tab:
+                )
 
                 rows = []
 
-                for number, facts in enumerate(
-                    data["forward_chaining_rounds"]
-                ):
+                for number, facts in enumerate(rounds):
 
                     stage = (
                         "Initial Facts"
@@ -418,7 +689,6 @@ with reasoning_tab:
                     )
 
                     for fact in facts:
-
                         rows.append({
                             "Stage": stage,
                             "Fact": fact
@@ -429,18 +699,6 @@ with reasoning_tab:
                     hide_index=True,
                     use_container_width=True,
                     height=350
-                )
-
-            # Rules activated by the knowledge base
-            with rules_tab:
-
-                st.dataframe(
-                    pd.DataFrame({
-                        "Rule Fired": data["rules_fired"]
-                    }),
-                    hide_index=True,
-                    use_container_width=True,
-                    height=300
                 )
 
 
