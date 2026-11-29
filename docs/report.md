@@ -926,7 +926,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | Lea Stanisavljevic | To be completed | To be completed |
 | Monike Ozeias Santos | ChatGPT | Used as a support tool for explaining programming concepts, troubleshooting errors, debugging assistance, understanding testing and integration issues, and reviewing documentation. The implementation of the pathfinding algorithms, graph, travel-time matrix and tests was carried out by me. |
 | Richard Taiwo | To be completed | To be completed |
-| Nada Abassi | To be completed | To be completed |
+| Nada Abassi | Claude (Anthropic) | Helped me plan my approach, organise my report sections and understand concepts I wasn't sure about. I also used it as support when writing simulation.py and evaluation.py. I made the decisions about what to build, and I reviewed and tested everything against my teammates' code. |
 | Hania Amear | To be completed | To be completed |
 
 <!-- Confirm that each member has reviewed and understands their work. All students remain responsible for their code, written material, design decisions and explanations during the demonstration. Remove draft prompts and placeholders once complete. -->
