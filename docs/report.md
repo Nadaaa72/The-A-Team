@@ -191,23 +191,54 @@ Installation requirements and execution instructions are provided in the [README
 
 ### 4.1 Overview and Design Justification
 
-<!-- Explain why explicit symbolic knowledge is central to this project and how it relates to the module. -->
+The Knowledge Representation and Reasoning (KRR) section decides the severity of an incident and what capabilities a responder needs for each emergency. I chose a symbolic method as the emergency dispatch system contains relationships between symptoms, hazards, priorities and resource requirements.
+
+This method uses concepts that were covered in the Knowledge Driven AI module, such as expert systems, propositional logic, ontologies and forward chaining. Splitting domain knowledge from the inference engine lets rules be extended without changing the reasoning mechanism. It also helps decisions to be clearer and easier to explain.
 
 ### 4.2 Domain Ontology and Knowledge Graph
 
-<!-- Explain subject-predicate-object triples, class relationships, capability inheritance, graph queries and traversal where implemented. Include a small ontology diagram or actual triples. -->
+I created the domain vocabulary in ontology.py, which focuses on incident types, symptoms, hazards, priorities and responder capabilities.
+
+The knowledge graph in knowledge.py shows relationships using subject-predicate-object triples. Some examples of this are;
+•	("als_ambulance", "subClassOf", "bls_ambulance")
+•	("bls_ambulance", "provides", "bls")
+•	("als_ambulance", "provides", "als")
+•	("aerial_ladder", "subClassOf", "fire_engine")
+
+Class inheritance lets specialised vehicles to inherit capabilities from their parent classes. The graph helps pattern based queries through select(), relationship traversal with reachable() and breadth first search through bfs_path(). These methods let relationships and inherited capabilities to be found without manually duplicating information.
 
 ### 4.3 Symbolic Facts and Knowledge Base
 
-<!-- Show how an incident report is represented as facts. Use actual fact names and describe their relationship to the domain model. -->
+The IncidentReport class stands for emergency information, such as casualties, symptoms, hazards and trapped individuals. Input validation stops unsupported values from entering the knowledge base.
+
+The to_facts() method changes the incident information to facts, such as:
+•	("incident_type", "C1", "collision")
+•	("casualties", "C1", 3)
+•	("symptom", "C1", "severe_bleeding")
+•	("trapped", "C1", 2)
+•	("hazard", "C1", "fuel_leak")
+These facts work with the domain vocabulary and are kept in the inference engine’s working memory.
 
 ### 4.4 Rule Representation and Inference Rules
 
-<!-- Include representative implemented IF-THEN rules, including intermediate facts, multi-condition rules and numerical guards. Explain why the rules were designed this way. -->
+The rules in rules.py include conditions, conclusions, descriptions and optional numerical guards. Variables like ?i let the same rule be used for different incidents.
+
+Rule	                             IF	                        THEN
+life_threat_symptom_severe_bleeding	 Severe bleeding present	Infer life_threat
+life_threat_trapped_in_collision	 Collision AND entrapment	Infer life_threat
+
+Intermediate facts let multiple rules improve on each other. Numerical guards such as “?n” and “>=” help to back comparisons without needed different rules for every casualty count.
+
 
 ### 4.5 Forward-Chaining Inference Mechanism
 
-<!-- Explain matching, variable bindings, applying rules, adding facts and termination. Explain any distinct inference stages and proof/query mechanism actually implemented. -->
+My inference engine uses forward chaining, a data-driven reasoning method. Rule conditions are paired against facts that already exist, variable have been binded to matching values and guards are evaluated.
+
+When all conditions have been met, the rule’s conclusions are put into the working memory. Newly found facts can create more rules in later rounds. The process stops at a fixed point when no more facts can be found.
+
+Inference happens in two stages. The first gains incident characteristics and priority candidates. After conflict resolution, the second gains conclusions that rely on what the final priority is.
+
+The engine also supports fact queries and backward proof tracing with previously logged justifications instead of independent goal-driven backward chaining.
 
 ### 4.6 Priority Assessment and Conflict Resolution
 
