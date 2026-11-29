@@ -46,7 +46,7 @@
 
 ## 1. Introduction
 
-**Contributors:** everyonne 
+**Contributors:** everyone 
 **Suggested length:** 350-450 words total
 
 ### 1.1 Problem Background
@@ -90,7 +90,18 @@
 
 ### 2.4 Pathfinding Formulation
 
-<!-- Monike: describe locations as states, road traversals as actions, destination as goal and accumulated edge weights as path cost. -->
+The pathfinding problem is modelled as a search problem over a weighted road graph. Each location in the network represents a state, while travelling along a road to an adjacent location represents an action.
+
+- **Initial state:** The current location of an emergency responder.
+- **State space:** All locations represented as nodes in the road graph.
+- **Actions:** Travelling between connected locations using the available roads.
+- **Transition model:** Moving from one location to an adjacent location through a connected road.
+- **Goal state:** The location of the incident that the responder needs to reach.
+- **Path cost:** The accumulated estimated travel time, in minutes, across all roads travelled.
+
+The objective is to find a route from the responder's starting location to the incident location that minimises the total estimated travel time. Dijkstra's algorithm and A* search are used to solve this problem. Dijkstra explores routes based on their accumulated cost, while A* also considers a heuristic estimate of the remaining travel time to the destination.
+
+The resulting shortest travel times are stored in a responder-to-incident travel-time matrix and passed to the CSP dispatch component to support resource allocation decisions.
 
 ### 2.5 Constraint Optimisation Formulation
 
@@ -261,7 +272,23 @@ The algorithm combines the known travel cost from the starting location with the
 
 The heuristic assumes that 60 km/h is an upper bound on the average speed represented by the simulated road connections. This assumption is important for maintaining the optimality of the search.
 
-<!-- Monike: add f(n) = g(n) + h(n), define each term and verify the heuristic assumptions against the implemented graph. Explain admissibility and, if relevant to the implementation, consistency. -->
+The evaluation function used by A* is:
+
+\[
+f(n) = g(n) + h(n)
+\]
+
+where:
+
+- **\(f(n)\)** is the estimated total cost of a route through node \(n\).
+- **\(g(n)\)** is the actual accumulated travel time from the starting location to node \(n\).
+- **\(h(n)\)** is the estimated remaining travel time from node \(n\) to the destination, calculated using the Haversine distance and the assumed maximum speed of 60 km/h.
+
+The heuristic is designed to be admissible, meaning that it does not overestimate the actual minimum travel time remaining to the destination. This depends on the assumption that 60 km/h is an upper bound on the speeds represented by the road network. Under this assumption, the straight-line distance divided by the maximum speed provides a lower bound on the remaining travel time, since travelling along roads cannot be shorter than the straight-line distance.
+
+The heuristic is also consistent under the same assumption. For every road connection, the estimated travel time between its locations must not exceed the actual edge travel time. This ensures that the estimated cost does not decrease unexpectedly as the search moves between neighbouring nodes.
+
+These properties allow A* to find an optimal shortest-time route while using the heuristic to guide its search towards the destination.
 
 ### 5.5 Travel Time Matrix
 
@@ -273,7 +300,11 @@ The output is a nested dictionary containing the estimated travel time for every
 
 If a destination cannot be reached, its travel time is represented as infinity. This makes unreachable routes distinguishable from valid routes.
 
-<!-- Monike: clarify that the dictionaries map responder/incident IDs to graph locations; add an actual matrix excerpt if useful. -->
+The responder and incident dictionaries use their respective identifiers as keys and their locations in the road graph as values. This allows the routing function to identify the starting node for each responder and the destination node for each incident.
+
+For example, a responder entry maps a responder ID to the location where that responder is based, while an incident entry maps an incident ID to the location where the incident occurred. These locations must correspond to nodes in the road graph.
+
+The resulting matrix can then be accessed using the responder ID and incident ID to retrieve the estimated travel time between them. This structure provides the CSP dispatch component with a consistent way to compare the travel costs of assigning different responders to incidents.
 
 ### 5.6 Algorithm Comparison and Evaluation
 
@@ -300,44 +331,50 @@ A* explored approximately 12.8% fewer nodes than Dijkstra's algorithm. However, 
 
 This result demonstrates that exploring fewer nodes does not necessarily mean an algorithm will execute faster, particularly when using a small graph where processing overhead can have a significant impact. The sample network is relatively small, so these results should not be treated as evidence that one algorithm will always outperform the other on larger road networks.
 
-<!-- Monike: add reproducible benchmark instructions and test environment if known. Section 9.4 should refer here rather than repeat this table. -->
-
 ### 5.7 Testing
 
-Unit tests were created to verify the correctness of the pathfinding and travel matrix implementations.
+Unit tests were developed to verify the correctness of the pathfinding algorithms, travel-time matrix and algorithm comparison implementation.
 
 The tests cover:
 
-- Finding valid shortest paths.
+- Finding valid shortest paths using Dijkstra and A*.
 - Calculating the correct total travel time.
 - Handling unreachable destinations.
 - Handling unknown starting locations and destinations.
-- Handling a starting location that is already the destination.
+- Handling cases where the starting location is already the destination.
 - Validating the A* heuristic and maximum speed parameter.
 - Calculating travel times for multiple responders and incidents.
-- Supporting both A* and Dijkstra's algorithms.
+- Supporting both A* and Dijkstra algorithms.
 - Rejecting invalid algorithm selections.
 - Comparing the results of both algorithms.
 
-The project currently contains 20 passing tests across the pathfinding, travel matrix and algorithm comparison test files.
+The three pathfinding-related test files contain 20 tests in total: 9 in `test_pathfinding.py`, 5 in `test_travel_matrix.py` and 6 in `test_algorithm_comparison.py`.
 
-The full test suite was executed using `pytest`, with all 20 tests passing successfully.
+Following integration with the other project components, the complete repository test suite contained 161 passing tests, with no failures, on 29 November 2026.
 
-<!-- Monike: before submission, clarify that 20 is the earlier component test count, not the current full repository total. Record the final full-suite result in Section 9.9. -->
+The full test suite can be executed using:
+
+```bash
+python -m pytest -q
+```
 
 ### 5.8 Limitations and Integration
 
-The current implementation uses a small simulated road network with estimated travel times. It does not currently use live traffic information, real road data or changing traffic conditions.
+The pathfinding component was integrated with the team's CSP dispatch component through the central integration pipeline in `src/integration.py`.
 
-Future improvements could include integrating real road network data, incorporating live traffic conditions into edge weights, and expanding the network to include more locations and emergency responders.
+The routing component receives responder and incident identifiers mapped to their respective graph locations. The `calculate_travel_matrix()` function calculates the estimated travel time between every responder and incident combination using either A* or Dijkstra's algorithm.
 
-The pathfinding component is also intended to work alongside the team's responder allocation component. Further integration will allow the calculated travel time matrix to support the allocation of emergency responders to incidents.
+The resulting nested dictionary is passed to Lea's `dispatch()` function alongside the incident assessments and responder information. The CSP uses these travel times when evaluating eligible responder assignments. Unreachable routes are excluded from the CSP allocation domains.
 
-The knowledge base determines **what resources are required**, the pathfinding component determines **how quickly responders can reach incidents**, and the CSP component determines **how those resources should be allocated**.
+The integrated system was tested across six predefined scenarios: Normal, Competing Resources, Knowledge Intensive, Road Closure, Shortage and Specialist.
 
-<!-- Monike: update the future-integration wording to reflect the already connected dispatch interface, once verified on the final branch. Distinguish scenario-based road closures from live traffic. Refer to Section 10.2 for shared limitations. -->
+The CSP successfully assigned 28 out of 32 resource requirements across these scenarios, achieving an overall allocation rate of 87.5%. All requirements were assigned in the Normal, Competing Resources, Knowledge Intensive and Road Closure scenarios. Some requirements remained unassigned in the Shortage and Specialist scenarios due to resource limitations.
 
----
+The integration demonstrates how the three AI components work together: the knowledge base determines what resources are required, the pathfinding component calculates how quickly responders can reach incidents, and the CSP determines how available resources should be allocated.
+
+The current implementation uses a small simulated road network with estimated travel times. It does not use live traffic information or real-world emergency response data. Road closures are simulated by modifying the graph before dispatch rather than dynamically changing routes while responders are travelling.
+
+Future improvements could include expanding the road network, incorporating real road data and traffic conditions, and implementing dynamic replanning when road conditions change.
 
 ## 6. CSP and Dispatch Optimisation
 
@@ -569,7 +606,15 @@ When comparing CSP and greedy we use the full score, not weighted travel time on
 
 **Contributor:** Monike Ozeias Santos
 
-<!-- Reference the existing benchmark in Section 5.6. Summarise the main result and add any distinct scenario-level routing findings without repeating the original table. -->
+The pathfinding component was evaluated by comparing A* and Dijkstra's algorithms using the simulated road network and the six predefined emergency scenarios.
+
+As reported in Section 5.6, both algorithms returned identical shortest travel times for all 12 responder-to-incident combinations in the benchmark. A* explored fewer nodes on average (3.42 compared with 3.92 for Dijkstra), representing a reduction of approximately 12.8%. However, Dijkstra had a lower average execution time (0.00467 ms compared with 0.01125 ms for A*).
+
+These results show that A* reduced the search effort measured by nodes explored, but the additional heuristic calculation meant it was slower on this small graph. The benchmark therefore does not establish that A* is faster; the relative performance may differ on larger networks.
+
+The Road Closure scenario also demonstrated the routing component's ability to find an alternative route. Closing the road between Mater Hospital and O'Connell Street increased Ambulance 1's estimated travel time to Incident 2 from 5 to 12 minutes. As Incident 2 had an eight-minute response target, the alternative route exceeded that target.
+
+Overall, the evaluation shows that both algorithms calculate equivalent shortest routes on the current network, while the choice between them involves a trade-off between nodes explored and execution time.
 
 ### 9.5 Knowledge Representation and Reasoning Evaluation
 
@@ -755,7 +800,13 @@ Overall the system did what we set out to do. All the components work together, 
 
 **Contributor:** Monike Ozeias Santos
 
-<!-- Summarise or reference Section 5.8; small graph, estimated weights, heuristic assumptions and no live traffic. -->
+The pathfinding component currently operates on a small simulated road network containing seven locations and ten bidirectional roads. Although this is sufficient to demonstrate Dijkstra's and A* algorithms, it does not represent the complexity of Dublin's real road network.
+
+- The edge weights represent estimated travel times rather than actual journey times. The calculations do not account for changing traffic conditions, congestion or other factors that could affect emergency response times.
+- A* uses a Haversine-based heuristic to estimate the remaining travel time, assuming a maximum speed of 60 km/h. The effectiveness of this heuristic depends on the assumption being appropriate for the road network and its travel-time weights.
+- Road closures can be simulated by modifying the graph before dispatch, but the system does not currently support live traffic updates or dynamic route recalculation while responders are travelling.
+
+Future improvements could include expanding the network using real Dublin road data, incorporating live traffic information into travel-time estimates and introducing dynamic replanning when road conditions change.
 
 ### 10.3 CSP Scalability and Optimisation Limitations
 
@@ -808,7 +859,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | Team Member | Primary Responsibility | Completed Contributions |
 | :--- | :--- | :--- |
 | Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
-| Monike Ozeias Santos | Pathfinding & Search | To be completed by Monike |
+| Monike Ozeias Santos | Pathfinding & Search | Implemented the weighted road graph, Dijkstra and A* search algorithms, Haversine-based heuristic and responder-to-incident travel-time matrix. Developed algorithm comparison benchmarks and unit tests. Integrated the routing component with the simulation and CSP dispatch pipeline, supporting all six emergency scenarios.
 | Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
 | Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
 | Hania Amear | System Integration, Testing & Dashboard Development |Designed and implemented the central integration pipeline connecting simulation, knowledge-based reasoning, pathfinding and CSP dispatch. Established consistent component interfaces, validated scenario inputs and developed end-to-end regression tests covering all six scenarios. Implemented algorithm comparisons, reasoning explanations, response-target indicators and interactive Folium route visualisations within the Streamlit dashboard. Contributed to system architecture, technical documentation and integration validation. |
@@ -841,7 +892,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | Team Member | AI Tools Used (if any) | Nature of Assistance |
 | :--- | :--- | :--- |
 | Lea Stanisavljevic | To be completed | To be completed |
-| Monike Ozeias Santos | To be completed | To be completed |
+| Monike Ozeias Santos | ChatGPT | Used as a support tool for explaining programming concepts, troubleshooting errors, debugging assistance, understanding testing and integration issues, and reviewing documentation. The implementation of the pathfinding algorithms, graph, travel-time matrix and tests was carried out by me. |
 | Richard Taiwo | To be completed | To be completed |
 | Nada Abassi | To be completed | To be completed |
 | Hania Amear | To be completed | To be completed |
