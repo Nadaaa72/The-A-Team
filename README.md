@@ -321,7 +321,7 @@ See Section 9.7 of the [report](docs/report.md) for the full discussion.
 python -m pytest -q
 ```
 
-The test suite includes route search, travel matrices, scenario generation, allocation constraints, capability inheritance, greedy counterexamples, priority handling and evaluation. On the final run all 161 tests passed (see Section 9.9 of the report for the breakdown by file).
+The test suite includes route search, travel matrices, scenario generation, allocation constraints, capability inheritance, greedy counterexamples, priority handling and evaluation. On the final run all 167 tests passed (see Section 9.9 of the report for the breakdown by file).
 
 ## Dependencies and repository structure
 

@@ -39,28 +39,28 @@ knowledge_intensive,greedy,Incident 2:fire_suppression#1,Critical,fire_suppressi
 knowledge_intensive,greedy,Incident 2:fire_suppression#2,Critical,fire_suppression,Fire Engine 1,15.0,assigned
 knowledge_intensive,greedy,Incident 2:rescue_tools#1,Critical,rescue_tools,Rescue Tender 3,7.0,assigned
 normal,csp,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
-normal,csp,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
-normal,csp,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+normal,csp,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
+normal,csp,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
 normal,csp,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
-normal,backtracking,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
-normal,backtracking,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+normal,backtracking,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
+normal,backtracking,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
 normal,backtracking,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
 normal,backtracking,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
 normal,greedy,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
-normal,greedy,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
-normal,greedy,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+normal,greedy,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
+normal,greedy,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
 normal,greedy,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
 road_closure,csp,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
-road_closure,csp,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
-road_closure,csp,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
+road_closure,csp,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,csp,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
 road_closure,csp,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
-road_closure,backtracking,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
-road_closure,backtracking,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,backtracking,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
+road_closure,backtracking,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
 road_closure,backtracking,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
 road_closure,backtracking,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
 road_closure,greedy,Incident 2:als#1,Critical,als,Ambulance 1,12.0,assigned
-road_closure,greedy,Incident 1:bls#1,Medium,bls,Ambulance 3,7.0,assigned
-road_closure,greedy,Incident 1:fire_suppression#1,Medium,fire_suppression,Fire Engine 1,5.0,assigned
+road_closure,greedy,Incident 1:bls#1,High,bls,Ambulance 3,7.0,assigned
+road_closure,greedy,Incident 1:fire_suppression#1,High,fire_suppression,Fire Engine 1,5.0,assigned
 road_closure,greedy,Incident 3:bls#1,Medium,bls,Ambulance 2,7.0,assigned
 shortage,csp,Incident 2:als#1,Critical,als,Ambulance 1,5.0,assigned
 shortage,csp,Incident 3:als#1,Critical,als,,,unassigned

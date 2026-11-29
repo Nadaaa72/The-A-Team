@@ -1,14 +1,13 @@
-<<<<<<< Updated upstream
 scenario,incident,type,priority,target_minutes,roles_needed
 competing_resources,Incident 1,fire,Medium,30,1
 competing_resources,Incident 2,fire,Medium,30,2
 knowledge_intensive,Incident 1,collision,Critical,8,5
 knowledge_intensive,Incident 2,fire,Critical,8,5
 normal,Incident 2,medical,Critical,8,1
-normal,Incident 1,fire,Medium,30,2
+normal,Incident 1,fire,High,15,2
 normal,Incident 3,medical,Medium,30,1
 road_closure,Incident 2,medical,Critical,8,1
-road_closure,Incident 1,fire,Medium,30,2
+road_closure,Incident 1,fire,High,15,2
 road_closure,Incident 3,medical,Medium,30,1
 shortage,Incident 2,medical,Critical,8,1
 shortage,Incident 3,medical,Critical,8,1
@@ -17,19 +16,3 @@ shortage,Incident 1,medical,Low,60,1
 shortage,Incident 4,medical,Low,60,1
 specialist,Incident 1,collision,Critical,8,3
 specialist,Incident 2,fire,High,15,3
-=======
-scenario,incident,type,priority,target_minutes,roles_needed
-normal,Incident 2,medical,Critical,8,1
-normal,Incident 1,fire,Medium,30,2
-normal,Incident 3,medical,Medium,30,1
-road_closure,Incident 2,medical,Critical,8,1
-road_closure,Incident 1,fire,Medium,30,2
-road_closure,Incident 3,medical,Medium,30,1
-shortage,Incident 2,medical,Critical,8,1
-shortage,Incident 3,medical,Critical,8,1
-shortage,Incident 5,medical,Medium,30,1
-shortage,Incident 1,medical,Low,60,1
-shortage,Incident 4,medical,Low,60,1
-specialist,Incident 1,collision,Critical,8,3
-specialist,Incident 2,fire,High,15,3
->>>>>>> Stashed changes
