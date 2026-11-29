@@ -10,7 +10,15 @@ def build_rules():
     rules = []
 
     def add(name, conditions, conclusions, description="", guards=None):
-        rules.append(Rule(name, conditions, conclusions, description, guards))
+        rules.append(
+            Rule(
+                name,
+                conditions,
+                conclusions,
+                description=description,
+                guards=guards
+            )
+        )
 
     # Medical reasoning
 
@@ -203,6 +211,17 @@ def build_rules():
         "High occupancy risk"
     )
 
+    add(
+        "cand_high_occupied_medium_fire",
+        [
+            incident_is("fire"),
+            ("occupied", "?i"),
+            ("fire_size", "?i", "medium")
+        ],
+        [("priority_candidate", "?i", "High")],
+        "Occupied building involved in a medium-sized fire"
+    )
+
     # Medium priority
 
     for symptom in sorted(O.MODERATE_SYMPTOMS):
@@ -283,6 +302,20 @@ def build_rules():
         [("mass_casualty", "?i")],
         [("need", "?i", "bls", 3)],
         "Additional ambulance required for mass casualty incident"
+    )
+
+    add(
+        "need_fourth_ambulance",
+        [("mass_casualty", "?i")],
+        [("need", "?i", "bls", 4)],
+        "Additional ambulance support required"
+    )
+
+    add(
+        "need_second_als",
+        [("mass_casualty", "?i")],
+        [("need", "?i", "als", 2)],
+        "Additional advanced care required"
     )
 
     # Fire service requirements

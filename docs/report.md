@@ -386,8 +386,10 @@ A **responder** has a starting location, a vehicle class from Richard's ontology
 | Resource shortage | 5 medical incidents, two of them Critical (cardiac arrest and stroke); same 4 responders | Two Critical incidents need ALS but only one ALS ambulance exists, and there are 5 roles for 4 responders |
 | Specialist resources | Collision with a trapped casualty and fuel leak, and a large high-rise fire; adds a rescue tender and an aerial ladder | Specialist capabilities, and a vehicle (the aerial ladder) that can fill two different roles |
 | Road closure | Same as normal, with the Mater Hospital to O'Connell Street road closed | Whether routing finds another route and how much longer it takes |
+| Competing resources | A small office fire at Smithfield and a high-rise fire at O'Connell Street; 3 vehicles (1 aerial ladder near Smithfield, 2 fire engines at the Mater) | Whether greedy wastes the only aerial ladder on the closer fire when the high-rise needs it |
+| Knowledge-intensive | A 3-car crash (2 trapped, severe bleeding, fuel leak, hazmat) and a large fire in an occupied high-rise (gas leak, structural collapse, someone trapped); 10 responders | Lots of rules working together to set the priority and requirements, and whether every specialist role can be covered |
 
-Measured results are in Section 9.7.
+We added the last two after Bianca's feedback on our proposal. Competing resources is there to show why we need a CSP even when the problem is small, and knowledge-intensive is there to show how much the knowledge base is doing. Measured results are in Section 9.7.
 
 ### 7.3 Random Scenario Generation
 
@@ -464,7 +466,7 @@ This prints every results table and saves them as CSV files, with the charts, in
 
 Each scenario goes through the same pipeline as the real system: knowledge base assessment, road closures, travel-time matrix, then `dispatch()` with CSP (backtracking with MRV and forward checking), plain backtracking and greedy. All three algorithms get exactly the same inputs.
 
-- **Predefined scenarios:** the 4 scenarios in Section 7.2.
+- **Predefined scenarios:** the 6 scenarios in Section 7.2.
 - **Random scenarios:** 40 scenarios with 5 incidents and 5 responders, using seeds 0 to 39.
 - **Repeats:** routing times are averaged over 20 runs per journey. Dispatch times are from a single run, so they are only a rough guide.
 - **Environment:** Python 3.14.2 on Windows 11.
@@ -529,8 +531,36 @@ When comparing CSP and greedy we use the full score, not weighted travel time on
 | Shortage | 3 / 5 | 1 | 3 | 25 |
 | Specialist | 4 / 6 | 0 | 4 | 25 |
 | Road closure | 4 / 4 | 0 | 3 | 31 |
+| Competing resources | 3 / 3 | 0 | 3 | 20 |
+| Knowledge-intensive | 10 / 10 | 0 | 8 | 81 |
 
-CSP, plain backtracking and greedy gave the same allocation on all four scenarios, and there were no double bookings. Full results are in `assets/evaluation/dispatch.csv`.
+These are the CSP results. CSP, plain backtracking and greedy gave the same allocation on the first four scenarios, but greedy did worse on the two new ones (explained below). No responder was ever double-booked. Results for every algorithm are in `assets/evaluation/dispatch.csv`, and the role-by-role assignments, including unmet roles, are in `assets/evaluation/assignments.csv`.
+
+![Roles covered by each algorithm](../assets/evaluation/dispatch.png)
+
+#### Competing Resources
+
+Only 2 incidents and 3 vehicles. The small office fire at Smithfield needs one fire engine, and the high-rise fire at O'Connell Street needs an aerial ladder and a fire engine. The aerial ladder starts at Dublin Fire Brigade HQ, the closest base to Smithfield.
+
+| Role | CSP | Greedy |
+| :--- | :--- | :--- |
+| Incident 1 fire suppression (small fire) | Fire Engine 1 (8 min) | Aerial Ladder 1 (5 min) |
+| Incident 2 aerial (high-rise) | Aerial Ladder 1 (7 min) | **Nobody** |
+| Incident 2 fire suppression (high-rise) | Fire Engine 2 (5 min) | Fire Engine 1 (5 min) |
+| **Roles covered** | **3 / 3 (100%)** | **2 / 3 (67%)** |
+
+Greedy fills roles one at a time with the closest vehicle that can do the job. The aerial ladder counts as a fire engine in the ontology and it's the closest one to the small fire, so greedy sends it there, and then the high-rise has no ladder. The CSP looks at all the roles together and keeps the ladder for the high-rise. Greedy's travel time is lower (10 minutes against 20), but only because it left a role empty. So even with 2 incidents the CSP matters. The problem isn't the size, it's that one vehicle can do two jobs.
+
+#### Knowledge-Intensive Emergency
+
+| Incident | Priority | Rules fired | Forward chaining rounds | Requirements worked out |
+| :--- | :--- | ---: | ---: | :--- |
+| 3-car crash | Critical | 18 | 6 | ALS, BLS, fire suppression, hazmat, rescue tools |
+| High-rise fire | Critical | 17 | 6 | ALS, aerial ladder, 2 × fire suppression, rescue tools |
+
+The trace shows the rules working together. Severe bleeding, being unconscious and being trapped in a crash each prove a threat to life. The crash matches Critical, High and Medium priority rules and conflict resolution picks Critical. Because an ALS ambulance also provides BLS (ontology inheritance), the first BLS requirement is dropped. The full trace is in `assets/evaluation/knowledge_intensive_trace.txt`.
+
+The CSP covers all 10 roles. Greedy covers 9 and leaves a **Critical** role empty for the same reason as above: it sends the ladder to cover the crash's fuel leak, so the high-rise has no ladder. 8 of the 10 CSP assignments arrive within the 8 minute target. The other 2 come from across the city and take 15 minutes.
 
 #### Seeded Random Scenario Results
 
@@ -542,17 +572,13 @@ CSP, plain backtracking and greedy gave the same allocation on all four scenario
 
 ![CSP vs greedy on 40 random scenarios](../assets/evaluation/random_dispatch.png)
 
-CSP was better in 19 of the 40 cases and never worse. Where it won, the weighted travel time was about 14% lower on average (21 lower), with the biggest gap in seed 32 (138 vs 198). In seed 11, CSP also left fewer High priority roles unmet (1 instead of 2). Full results are in `assets/evaluation/random_dispatch.csv`.
-
-The predefined scenarios tied because they have about one role per responder, so there is little competition. The random scenarios needed 9.8 roles on average for 5 responders, so about half the roles could not be covered and the choice of which ones to cover mattered. Greedy fills one role at a time with the nearest suitable responder, so it can use up a vehicle that a more urgent incident needs later. The CSP considers all the assignments together and avoids this.
+CSP was better in 19 of the 40 cases and never worse. When it won, the weighted travel time was about 14% lower, and in seed 11 it also left one fewer High priority role unmet. The random scenarios needed 9.8 roles on average for 5 responders, compared to about one role per responder in the first four predefined scenarios, so there was a lot more competition for vehicles. Full results are in `assets/evaluation/random_dispatch.csv`.
 
 #### Resource Shortages and Response Targets
 
 ![Capabilities needed vs responders able to provide them](../assets/evaluation/demand.png)
 
-In the **shortage** scenario, the cardiac arrest and the stroke both need an ALS ambulance but there is only one, so one Critical role was left unmet and only 3 of 5 roles were covered (60%). In the **specialist** scenario, three fire suppression roles compete for two vehicles, and one of them (the aerial ladder) is also needed for its ladder, so 4 of 6 roles were covered. Every assignment used a responder with the right capability according to the ontology.
-
-The supply counts in the chart can overlap, because one vehicle can provide several capabilities (an ALS ambulance also provides BLS) but can only fill one role. That's why we added an "all roles" row, which compares the total roles with the number of responders. It shows the shortage scenario is short overall (5 roles, 4 responders) even though BLS on its own doesn't look short.
+In the **shortage** scenario, both Critical incidents need the only ALS ambulance, so one is left unmet and 3 of 5 roles are covered. In the **specialist** scenario, three fire suppression roles compete for two vehicles, so 4 of 6 are covered. One vehicle can provide several capabilities but only fill one role, so the "all roles" bars compare the total roles with the total responders.
 
 #### Road Closure Impact
 
@@ -561,7 +587,7 @@ The supply counts in the chart can overlap, because one vehicle can provide seve
 | Ambulance 1 | Incident 2 | 5 | 12 | +7 |
 | Ambulance 1 | Incident 3 | 14 | 21 | +7 |
 
-Closing the Mater Hospital to O'Connell Street road changed travel times but **not the assignments**: the same responders were sent with and without the closure. Total travel time went from 24 to 31 minutes. The important change is Incident 2, a Critical cardiac arrest with an 8 minute target. Ambulance 1 is the only ALS ambulance, so it still has to go, but now takes 12 minutes and misses the target. Roles within target dropped from 4 to 3. One closed road was enough to miss a critical target because there was no other ALS ambulance to send.
+The closure changed travel times but not the assignments. Incident 2 is a Critical cardiac arrest with an 8 minute target. Ambulance 1 is the only ALS ambulance, so it still goes, but now takes 12 minutes and misses the target. One closed road was enough because there was no backup ALS ambulance.
 
 ### 9.8 End-to-End Integration Testing
 
@@ -573,13 +599,40 @@ Closing the Mater Hospital to O'Connell Street road changed travel times but **n
 
 **Contributors:** All team members
 
-<!-- Use a table of test files, purpose and actual passed/failed counts from the final suite. Include the command python -m pytest -q. Do not add old full-suite counts together or describe unrun tests as passed. -->
+The full suite is run with:
+
+```bash
+python -m pytest -q
+```
+
+| Test file | What it checks | Passed |
+| :--- | :--- | ---: |
+| `test_pathfinding.py` | Dijkstra and A* routes and costs, unreachable and unknown locations | 9 |
+| `test_travel_matrix.py` | Responder-to-incident travel times with both algorithms | 5 |
+| `test_algorithm_comparison.py` | A* and Dijkstra give the same travel times, and the comparison output | 6 |
+| `test_csp.py` | Domains, capability inheritance, no double booking, priority handling, CSP vs greedy | 14 |
+| `test_integration.py` | The full pipeline on the predefined scenarios | 10 |
+| `test_simulation.py` | Every scenario is valid, road closures, the random generator and seeds, knowledge-intensive reasoning | 48 |
+| `test_evaluation.py` | Evaluation results, expected outcomes for every scenario, assignments and inference traces | 37 |
+| **Total** | | **129** |
+
+All 129 tests passed and none failed on the final run (28 November 2026). Some tests run once per scenario or seed, which is why the passed count is higher than the number of test functions. There's no separate test file for the knowledge base, but its outputs (priorities, requirements, rules fired and ALS replacing BLS) are checked in `test_simulation.py` and `test_evaluation.py`.
 
 ### 9.10 Discussion and Interpretation of Results
 
 **Contributors:** All team members (suggested coordinator: Nada)
 
-<!-- Interpret results against the project objectives. Discuss when a simpler approach is sufficient, when CSP adds value, why fewer nodes may not mean lower runtime, and limits of the experimental evidence. -->
+Overall the system did what we set out to do. All the components work together, every scenario runs from incident facts through to an explained allocation, and nothing was ever double-booked.
+
+**When is greedy good enough?** When there's roughly one role per responder and no vehicle is needed for two jobs, greedy gives the same answer as the CSP, which was the case in our first four scenarios. In that situation the CSP doesn't add much.
+
+**When does the CSP add value?** When several roles compete for the same vehicles. The competing resources scenario shows this with only 2 incidents and 3 vehicles, the knowledge-intensive scenario shows greedy leaving a Critical role empty, and in the random scenarios CSP was better 19 times out of 40 and never worse. This answers the question of why we need a CSP for a small problem. It's not about size, it's about vehicles that can do more than one job.
+
+**Why fewer nodes doesn't mean faster.** A* explored fewer nodes than Dijkstra but was slower, and MRV with forward checking explored fewer nodes than plain backtracking (103,023 against 113,844 in the knowledge-intensive scenario) but also took longer (about 0.57 against 0.32 seconds in our run). On small problems the extra work each step takes costs more than the nodes it saves.
+
+**The knowledge base drives everything.** The CSP can only be as good as the requirements it's given. In the knowledge-intensive scenario it's the rules that decide there's a fuel leak needing fire cover and a high-rise needing a ladder, and that is what creates the competition for the aerial ladder.
+
+**How far the evidence goes.** All the data is synthetic, the map has only seven locations, the random comparison uses 40 seeds of one size, and the dispatch timings are from single runs. The results show the techniques work and when they help, but they haven't been tested on real emergency data.
 
 ---
 
@@ -647,7 +700,7 @@ Closing the Mater Hospital to O'Connell Street road changed travel times but **n
 | Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
 | Monike Ozeias Santos | Pathfinding & Search | To be completed by Monike |
 | Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
-| Nada Abassi | Simulation & Evaluation | To be completed by Nada |
+| Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
 | Hania Amear | Dashboard & System Integration | To be completed by Hania |
 
 <!-- State actual completed work, important source/test files and integration contributions. Keep the contribution statement consistent with README. The individual 500–750 word reflection is a separate submission, not this section. -->

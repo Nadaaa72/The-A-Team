@@ -222,6 +222,8 @@ Scenarios are stored as JSON in [`data/scenarios/`](data/scenarios/).
 | `shortage` | Examine prioritisation when available responders are insufficient |
 | `specialist` | Examine competing specialist and multi-resource requirements |
 | `road_closure` | Recalculate routing and allocations with a road removed |
+| `competing_resources` | Show greedy sending the only aerial ladder to the closer fire, while CSP keeps it for the high-rise that needs it |
+| `knowledge_intensive` | Show many interacting rules (18 and 17 fired) setting Critical priority and specialist requirements |
 
 The quick-start example can be run with any of these scenario names. Additional scenarios can be generated with `generate_scenario(num_incidents=5, num_responders=5, seed=1)` from `src.simulation`. The same seed and parameters reproduce the same generated input. Road closures are modelled by removing edges from a scenario graph; this is not continuous real-time replanning.
 
@@ -243,14 +245,16 @@ The command writes results to `assets/evaluation/`, including:
 | `road_closure.csv` | Changed responder-to-incident travel times |
 | `demand.csv`, `demand.png` | Required and available capabilities |
 | `priorities.csv` | Inferred priorities, response targets and role counts |
-| `dispatch.csv`, `dispatch.png` | Dispatch comparison across saved scenarios |
+| `dispatch.csv`, `dispatch.png` | Dispatch comparison across saved scenarios (chart shows coverage per algorithm) |
+| `assignments.csv` | Every role and the responder each algorithm gave it, including unmet roles |
 | `random_dispatch.csv`, `random_dispatch.png` | CSP vs greedy across generated scenarios |
+| `knowledge_intensive_trace.txt` | Full inference trace for the knowledge-intensive scenario: rules fired, forward chaining rounds and explanations |
 
 The evaluation records allocation coverage, unmet Critical roles, fully served incidents, roles within response targets, weighted travel time, nodes explored, execution time, double-bookings and objective scores. Compare allocation quality using the full lexicographic score: a shorter total travel time alone does not establish a better allocation if more roles are unfulfilled.
 
-### Initial results
+### Results
 
-These figures are from earlier local component/integration runs; rerun the evaluation on the final submitted revision for the definitive results.
+Routing figures are from the benchmark in Section 5.6 of the report. Dispatch figures are from `python -m src.evaluation` on the final code.
 
 | Routing metric (sample network, 12 journeys) | A* | Dijkstra |
 | --- | ---: | ---: |
@@ -259,16 +263,28 @@ These figures are from earlier local component/integration runs; rerun the evalu
 
 Both algorithms returned identical shortest travel times in this benchmark. A* explored fewer nodes, but Dijkstra ran faster on the small network. This demonstrates that fewer node expansions do not necessarily imply lower runtime.
 
-| Scenario | CSP roles fulfilled | CSP nodes | Basic backtracking nodes |
-| --- | ---: | ---: | ---: |
-| Normal | 4/4 | 61 | 67 |
-| Shortage | 3/5 | 103 | 109 |
-| Specialist | 4/6 | 143 | 149 |
-| Road closure | 4/4 | 61 | 67 |
+| Scenario | CSP roles fulfilled | Greedy roles fulfilled | CSP nodes | Basic backtracking nodes |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 4/4 | 4/4 | 61 | 67 |
+| Shortage | 3/5 | 3/5 | 103 | 109 |
+| Specialist | 4/6 | 4/6 | 143 | 149 |
+| Road closure | 4/4 | 4/4 | 61 | 67 |
+| Competing resources | 3/3 | 2/3 | 30 | 32 |
+| Knowledge-intensive | 10/10 | 9/10 | 103,023 | 113,844 |
 
-CSP and basic backtracking achieved the same objective score across these four scenarios. Greedy also matched their scores on these particular examples; the controlled competing-resources test demonstrates a case where greedy fails. The heuristics reduced search nodes, but do not guarantee faster execution because of their computational overhead.
+CSP and basic backtracking achieved the same objective score in every scenario. Greedy matched them on the first four, but fell short on competing resources and knowledge-intensive, where it sent the aerial ladder to the closest fire and left the high-rise without one (leaving a Critical role unmet in the knowledge-intensive scenario). The heuristics reduced search nodes, but do not guarantee faster execution because of their computational overhead.
 
-<!-- Before final submission: replace or supplement the initial results with the latest measured results, including the actual 40-seed outcome counts and generated charts. Do not invent missing values. -->
+![Roles covered by each algorithm](assets/evaluation/dispatch.png)
+
+| CSP vs greedy on 40 seeded random scenarios (full score) | Scenarios |
+| --- | ---: |
+| CSP better | 19 |
+| Tied | 21 |
+| Greedy better | 0 |
+
+![CSP vs greedy on 40 random scenarios](assets/evaluation/random_dispatch.png)
+
+See Section 9.7 of the [report](docs/report.md) for the full discussion.
 
 ### Automated tests
 
@@ -276,7 +292,7 @@ CSP and basic backtracking achieved the same objective score across these four s
 python -m pytest -q
 ```
 
-The test suite includes route search, travel matrices, scenario generation, allocation constraints, capability inheritance, greedy counterexamples, priority handling and evaluation. Use the actual final test output when reporting the total number of passing tests.
+The test suite includes route search, travel matrices, scenario generation, allocation constraints, capability inheritance, greedy counterexamples, priority handling and evaluation. On the final run all 129 tests passed (see Section 9.9 of the report for the breakdown by file).
 
 ## Dependencies and repository structure
 
