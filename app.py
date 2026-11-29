@@ -1,10 +1,15 @@
-
 import streamlit as st
 import pandas as pd
+import folium
+from streamlit_folium import st_folium
+from html import escape
+from math import isfinite
 
 from src.integration import run_pipeline
 from src.dispatch import dispatch
-from src.simulation import list_scenarios
+from src.simulation import list_scenarios, load_scenario
+from src.sample_network import create_sample_network
+from src.pathfinding import astar, dijkstra
 
 
 # Page configuration
@@ -56,6 +61,8 @@ scenario = st.sidebar.selectbox(
     format_func=format_name
 )
 
+st.sidebar.info(load_scenario(scenario)["description"])
+
 routing_algorithm = st.sidebar.selectbox(
     "Routing Algorithm",
     ["astar", "dijkstra"],
@@ -86,6 +93,7 @@ if run_simulation:
         )
 
         # Remove comparison results from previous simulation
+        st.session_state.pop("selected_route", None)
         st.session_state.pop("comparison", None)
         st.session_state.pop("comparison_assignments", None)
 
@@ -175,6 +183,26 @@ dispatch_tab, reasoning_tab, routing_tab, comparison_tab = st.tabs([
 
 with dispatch_tab:
 
+    st.subheader("Incident Overview")
+    assessment_data = {
+        a.to_dict()["incident_id"]: a.to_dict()
+        for a in results["assessments"]
+    }
+    incident_rows = []
+    for incident_id, data in assessment_data.items():
+        roles = [a for a in assignments if a["incident_id"] == incident_id]
+        covered = sum(a["status"] == "assigned" for a in roles)
+        required = len(data["requirements"])
+        incident_rows.append({
+            "Incident": incident_id,
+            "Location": results["incidents"][incident_id]["location"].split(" - ", 1)[-1],
+            "Type": format_name(data["type"]),
+            "Priority": data["priority"],
+            "Resources": f"{covered}/{required}",
+            "Status": "Fully covered" if covered == required else "Partial" if covered else "Unserved"
+        })
+    st.dataframe(pd.DataFrame(incident_rows), hide_index=True, use_container_width=True)
+
     st.subheader("Dispatch Decisions")
 
     st.caption(
@@ -213,11 +241,37 @@ with dispatch_tab:
             "status": "Status"
         })
 
+        display_df["Response Target (min)"] = [
+            assessment_data[a["incident_id"]]["target_response_minutes"]
+            for a in assignments
+        ]
+        target_status = []
+        for a in assignments:
+            target = assessment_data[a["incident_id"]]["target_response_minutes"]
+            if a["status"] != "assigned":
+                target_status.append("Unassigned")
+            elif a["travel_time"] <= target:
+                target_status.append("Met")
+            else:
+                target_status.append("Missed")
+        display_df["Target Status"] = target_status
+
         st.dataframe(
             display_df,
             hide_index=True,
             use_container_width=True
         )
+
+        st.subheader("Response Time Performance")
+        met = target_status.count("Met")
+        missed = target_status.count("Missed")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Assigned roles within target", met)
+        c2.metric("Assigned roles missing target", missed)
+        c3.metric("Unassigned roles", target_status.count("Unassigned"))
+        if missed:
+            st.warning(f"{missed} assigned resource(s) exceed their incident response target.")
+        st.caption("Targets are simulated knowledge-base recommendations, not real emergency service standards. Each row is one resource requirement; unassigned roles are counted separately.")
 
         # Detailed explanations are optional
         with st.expander("View Dispatch Explanations"):
@@ -396,6 +450,91 @@ with reasoning_tab:
 
 with routing_tab:
 
+    st.subheader("Road Network and Assigned Routes")
+    graph = results["graph"]
+    base_graph = create_sample_network()
+    positions = graph.coordinates
+    allocated = [a for a in assignments if a["status"] == "assigned"]
+    selected = st.selectbox(
+        "Highlight an assigned route",
+        list(range(len(allocated))) if allocated else [None],
+        format_func=lambda i: (
+            f"{allocated[i]['responder_id']} → {allocated[i]['incident_id']} ({format_capability(allocated[i]['capability'])})"
+            if i is not None else "No assigned routes"
+        ),
+        key="selected_route"
+    )
+    road_map = folium.Map(location=[53.3498, -6.2603], zoom_start=13, tiles="OpenStreetMap")
+    roads = folium.FeatureGroup(name="Simulated roads").add_to(road_map)
+    closures = folium.FeatureGroup(name="Closed roads").add_to(road_map)
+    routes = folium.FeatureGroup(name="Selected route").add_to(road_map)
+    markers = folium.FeatureGroup(name="Locations").add_to(road_map)
+    seen = set()
+    for start, neighbours in base_graph.adjacency.items():
+        for end, weight in neighbours.items():
+            edge = frozenset((start, end))
+            if edge in seen:
+                continue
+            seen.add(edge)
+            closed = end not in graph.adjacency[start]
+            folium.PolyLine(
+                [positions[start], positions[end]],
+                color="#c62828" if closed else "#64748b",
+                weight=4 if closed else 3,
+                opacity=0.85,
+                dash_array="8 6" if closed else None,
+                tooltip=f"{start} — {end}: " + ("Closed" if closed else f"{graph.adjacency[start][end]} min")
+            ).add_to(closures if closed else roads)
+
+    if selected is not None:
+        a = allocated[selected]
+        start = results["responders"][a["responder_id"]]["location"]
+        end = results["incidents"][a["incident_id"]]["location"]
+        search = astar if results["routing_algorithm"] == "astar" else dijkstra
+        route = search(graph, start, end)
+        if route["path"]:
+            folium.PolyLine(
+                [positions[node] for node in route["path"]],
+                color="#2563eb", weight=7, opacity=0.95,
+                tooltip=f"{a['responder_id']} → {a['incident_id']}: {route['total_time']} min"
+            ).add_to(routes)
+            st.write(f"**Selected route:** {' → '.join(route['path'])} | **{route['total_time']} min**")
+        else:
+            st.warning("No reachable route found.")
+
+    assessment_by_id = {a.to_dict()["incident_id"]: a.to_dict() for a in results["assessments"]}
+    for node, coords in positions.items():
+        incident_details = []
+        responder_details = []
+        for incident_id, incident in results["incidents"].items():
+            if incident["location"] == node:
+                assessment = assessment_by_id[incident_id]
+                incident_details.append(f"{escape(incident_id)}: {escape(str(assessment['type']))} | {escape(str(assessment['priority']))} | Target: {assessment['target_response_minutes']} min")
+        for responder_id, responder in results["responders"].items():
+            if responder["location"] == node:
+                availability = "Available" if responder["available"] else "Unavailable"
+                responder_details.append(f"{escape(responder_id)}: {escape(format_name(responder['vehicle_class']))} | {availability}")
+        details = incident_details + responder_details
+        popup = "<br>".join([f"<b>{escape(node)}</b>"] + details)
+        if details:
+            folium.Marker(coords, tooltip=node, popup=folium.Popup(popup, max_width=350),
+                          icon=folium.Icon(color="red" if incident_details else "blue", icon="info-sign")).add_to(markers)
+        else:
+            folium.CircleMarker(coords, radius=4, color="#64748b", fill=True, tooltip=node).add_to(markers)
+    folium.LayerControl().add_to(road_map)
+    # Keep the initial viewport centred on the Dublin road network.
+    st_folium(
+        road_map,
+        height=500,
+        use_container_width=True,
+        returned_objects=[],
+        center=[53.3498, -6.2700],
+        zoom=13,
+        key=f"road_network_map_{results['scenario_name']}"
+    )
+    st.caption("Red markers: incidents | Blue markers: responder locations | Blue line: selected route | Dashed red line: closed road | Grey lines: simulated roads")
+    st.caption("OpenStreetMap background with simplified simulated graph edges and travel times. Lines connect graph nodes and do not represent verified real-world driving routes. Map tiles require internet access.")
+
     st.subheader("Travel Time Matrix")
 
     routing_name = (
@@ -418,10 +557,7 @@ with routing_tab:
     travel_df.index.name = "Responder"
 
     # Display unreachable routes clearly
-    travel_df = travel_df.replace(
-        float("inf"),
-        "Unreachable"
-    )
+    travel_df = travel_df.apply(lambda col: col.map(lambda value: f"{value:g}" if isfinite(value) else "Unreachable"))
 
     st.dataframe(
         travel_df,
