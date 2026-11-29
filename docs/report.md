@@ -714,12 +714,13 @@ python -m pytest -q
 | `test_travel_matrix.py` | Responder-to-incident travel times with both algorithms | 5 |
 | `test_algorithm_comparison.py` | A* and Dijkstra give the same travel times, and the comparison output | 6 |
 | `test_csp.py` | Domains, capability inheritance, no double booking, priority handling, CSP vs greedy | 14 |
-| `test_integration.py` | The full pipeline on the predefined scenarios | 10 |
+| `test_integration.py` | The full pipeline on the predefined scenarios | 18 |
+| `test_reasoning.py` | Priorities, rule chains, conflict resolution, forward and backward chaining, entailment and ontology inheritance | 24 |
 | `test_simulation.py` | Every scenario is valid, road closures, the random generator and seeds, knowledge-intensive reasoning | 48 |
 | `test_evaluation.py` | Evaluation results, expected outcomes for every scenario, assignments and inference traces | 37 |
-| **Total** | | **129** |
+| **Total** | | **161** |
 
-All 129 tests passed and none failed on the final run (28 November 2026). Some tests run once per scenario or seed, which is why the passed count is higher than the number of test functions. There's no separate test file for the knowledge base, but its outputs (priorities, requirements, rules fired and ALS replacing BLS) are checked in `test_simulation.py` and `test_evaluation.py`.
+All 161 tests passed and none failed on the final run (29 November 2026). Some tests run once per scenario or seed, which is why the passed count is higher than the number of test functions. The knowledge base is tested directly in `test_reasoning.py`, and its outputs on our scenarios (priorities, requirements, rules fired and ALS replacing BLS) are also checked in `test_simulation.py` and `test_evaluation.py`.
 
 ### 9.10 Discussion and Interpretation of Results
 
