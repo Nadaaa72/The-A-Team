@@ -925,7 +925,11 @@ Overall the system did what we set out to do. All the components work together, 
 
 **Contributor:** Richard Taiwo
 
-<!-- Simplified domain rules, synthetic assumptions, knowledge completeness and any unsupported incident types. -->
+The knowledge base uses simplified rules and assumptions instead of official emergency response protocols. Priority levels, response time targets and resource requirements are defined for the simulation beforehand and do not represent emergencies in real world settings.
+
+The system also only has access to the knowledge provided in its rules, meaning it cannot reason for situations that it have not been outlined in the rules. In the rules, only medical emergencies, fires and road collisions are supported, so anything outside of that will not be accounted for. 
+
+I believe I could improve in the future by creating a bigger knowledge base to work with more emergency types, as well as using real emergency response data found online to improve the rules. I believe I could also add a way to handle uncertain or incomplete incident information in the future as well.
 
 ### 10.2 Pathfinding Limitations
 
