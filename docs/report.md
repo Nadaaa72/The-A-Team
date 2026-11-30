@@ -368,33 +368,26 @@ The algorithm maintains the shortest known distance to each node and updates the
 
 Dijkstra's algorithm was used as the baseline for evaluating the performance of A*. It guarantees an optimal shortest path when all edge weights are non-negative, which is the case in the implemented road network.
 
-### 5.4 A* Search and Heuristic Design
+### 5.4 A* Heuristic Design
 
-A* search was also implemented in `src/pathfinding.py`. It uses the same weighted road graph as Dijkstra's algorithm but introduces a heuristic to guide the search towards the destination.
+The A* algorithm uses a heuristic function to estimate the remaining travel time from the current location to the destination. The heuristic is calculated using the Haversine formula, which estimates the straight-line geographical distance between two coordinates.
 
-The heuristic estimates the remaining travel time using the Haversine formula, which calculates the straight-line geographical distance between two coordinates on the Earth's surface. This distance is converted into an estimated travel time using an assumed maximum speed of 60 km/h.
-
-The algorithm combines the known travel cost from the starting location with the estimated remaining cost to prioritise which node to explore next. This helps guide the search towards promising routes rather than exploring every possible direction.
-
-The heuristic assumes that 60 km/h is an upper bound on the average speed represented by the simulated road connections. This assumption is important for maintaining the optimality of the search.
-
-The evaluation function used by A* is:
+The heuristic is defined as:
 
 \[
-f(n) = g(n) + h(n)
+h(n) = \frac{d(n, goal)}{v_{\max}} \times 60
 \]
 
-where:
+Where:
+- \(d(n, goal)\) is the Haversine distance between the current location and the destination, measured in kilometres.
+- \(v_{\max}\) is the assumed maximum speed of 60 km/h.
+- The result is converted into minutes to match the travel-time weights used by the graph.
 
-- **\(f(n)\)** is the estimated total cost of a route through node \(n\).
-- **\(g(n)\)** is the actual accumulated travel time from the starting location to node \(n\).
-- **\(h(n)\)** is the estimated remaining travel time from node \(n\) to the destination, calculated using the Haversine distance and the assumed maximum speed of 60 km/h.
+The heuristic is admissible because straight-line distance cannot exceed the distance travelled along the road network. Using a maximum assumed speed of 60 km/h also ensures that the estimated travel time does not exceed the actual travel time represented by the road connections in the sample network.
 
-The heuristic is designed to be admissible, meaning that it does not overestimate the actual minimum travel time remaining to the destination. This depends on the assumption that 60 km/h is an upper bound on the speeds represented by the road network. Under this assumption, the straight-line distance divided by the maximum speed provides a lower bound on the remaining travel time, since travelling along roads cannot be shorter than the straight-line distance.
+The heuristic is also consistent for the current sample network, as the estimated travel time between connected locations does not exceed the corresponding edge travel time. This was verified against all ten road connections in the sample network.
 
-The heuristic is also consistent under the same assumption. For every road connection, the estimated travel time between its locations must not exceed the actual edge travel time. This ensures that the estimated cost does not decrease unexpectedly as the search moves between neighbouring nodes.
-
-These properties allow A* to find an optimal shortest-time route while using the heuristic to guide its search towards the destination.
+When geographical coordinates are unavailable, the implementation returns a heuristic value of zero. This allows A* to continue operating without geographical estimates, effectively behaving like Dijkstra's algorithm for those estimates.
 
 ### 5.5 Travel Time Matrix
 
