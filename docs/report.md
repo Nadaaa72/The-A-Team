@@ -572,17 +572,25 @@ Assignment A is preferred because it satisfies every resource requirement, even 
 Python's built-in tuple comparison supports this optimisation directly, without requiring an arbitrary penalty value for unmet requirements.
 
 Coverage is measured per resource requirement rather than per fully served incident. Simulated response targets are evaluated separately and are not enforced as hard constraints or included directly in the optimisation objective.
+
 ### 6.6 Justification for CSP and Worked Allocation Example
 
-<!-- Use the controlled competing-resources test: two equally prioritised BLS requirements, Ambulance 1 can reach both, Ambulance 2 can only reach Incident 1. Include the actual time matrix and explain why greedy fulfils 1/2 while CSP fulfils 2/2. Refer to Section 9.6 for measured evaluation. -->
+The controlled test `test_csp_outperforms_greedy()` in [`tests/test_csp.py`](../tests/test_csp.py) contains two Medium priority BLS requirements:
+
+| Responder | Incident 1 (min) | Incident 2 (min) |
+| :--- | ---: | ---: |
+| Ambulance 1 | 2 | 3 |
+| Ambulance 2 | 4 | Unreachable |
+
+Greedy assigns Ambulance 1 to Incident 1 because it's closer, leaving Incident 2 without a reachable unused ambulance. CSP assigns Ambulance 2 to Incident 1 and Ambulance 1 to Incident 2, serving both requirements. The scores are `(0, 0, 1, 0, 4)` for greedy and `(0, 0, 0, 0, 14)` for CSP. Although the latter has a higher weighted travel cost, it's lexicographically better because no requirement is unmet. This demonstrates why CSP is useful even for small problems. Section 9.6 evaluates the same principle in the integrated scenarios.
 
 ### 6.7 Dispatch Interface and Explainability
 
-<!-- Describe dispatch() inputs, algorithm options, assignment/incident/metric outputs, and actual example explanations. Do not claim unassigned explanations identify every rejected alternative. -->
+`dispatch(assessments, responders, travel_times, algorithm="csp")` supports `csp`, `backtracking` and `greedy`. It returns role-level assignments, incident service statuses and metrics including coverage counts, travel costs, objective score, recursive nodes and execution time. For example, the normal scenario explains that Ambulance 1 provides ALS, is available and can reach Incident 2 in five minutes. Unassigned roles are explicitly reported as unmet (their explanations do not provide a complete proof of why every alternative was rejected).
 
 ### 6.8 Computational Complexity
 
-<!-- Explain worst-case exponential search, exhaustive optimality under the defined objective, and heuristic overhead. Explain that MRV and forward checking do not automatically guarantee a faster runtime. Refer to Sections 9.6 and 10.3. -->
+With $n$ requirements and at most $m$ eligible real responders per requirement, the search tree has an upper bound of $O((m+1)^n)$ nodes, excluding the additional work at each node. The solver is exact for the defined static model because it explores every feasible complete assignment and retains the minimum score. MRV changes variable ordering and forward checking filters domains (neither removes the exponential worst case). Their overhead and observed search effort are evaluated in Section 9.6.
 
 ---
 
@@ -794,19 +802,54 @@ One limitation is that the system can only reason with the facts and rules that 
 
 #### Allocation Correctness
 
-<!-- Verify eligibility, reachability, unique allocation, priority handling and agreement with basic exhaustive backtracking. -->
+The 14 tests in [`tests/test_csp.py`](../tests/test_csp.py) cover domain eligibility, inherited capabilities, double-booking, forward-checking domain non-mutation, priority handling, multiple resource slots, empty inputs and integrated allocation. Six additional scenario-based tests in [`tests/test_csp_ablation.py`](../tests/test_csp_ablation.py) check all four heuristic configurations. They independently reconstruct the objective, verify complete role decisions, availability, capability, finite non-negative travel times and unique responder use, and compare scores with basic exhaustive backtracking. The complete project suite passed all 167 tests. The regenerated evaluation also recorded zero double-bookings for all three dispatch algorithms across the six predefined scenarios.
 
 #### CSP vs Greedy
 
-<!-- Summarise the controlled example and compare actual objective scores. Refer to Section 9.7 for aggregate seeded results. Do not claim CSP always wins strictly. -->
+| Scenario | CSP roles assigned | Greedy roles assigned | CSP score | Greedy score |
+| :--- | ---: | ---: | :--- | :--- |
+| Competing resources | 3/3 | 2/3 | `(0,0,0,0,40)` | `(0,0,1,0,20)` |
+| Knowledge-intensive | 10/10 | 9/10 | `(0,0,0,0,324)` | `(1,0,0,0,264)` |
+| Normal | 4/4 | 4/4 | `(0,0,0,0,70)` | `(0,0,0,0,70)` |
+| Road closure | 4/4 | 4/4 | `(0,0,0,0,98)` | `(0,0,0,0,98)` |
+| Shortage | 3/5 | 3/5 | `(1,0,0,1,47)` | `(1,0,0,1,47)` |
+| Specialist | 4/6 | 4/6 | `(0,2,0,0,93)` | `(0,2,0,0,93)` |
+
+*Source: [`dispatch.csv`](../assets/evaluation/dispatch.csv), regenerated using the final integrated system.*
+
+CSP achieved a strictly better objective in two predefined scenarios and matched greedy in the other four. In the knowledge intensive case, greedy's lower weighted travel cost is misleading because it leaves a Critical aerial requirement unmet. CSP covers all ten roles, although two assigned roles exceed their simulated response targets. Across the 40 seeded random scenarios, CSP achieved a better score in 19 (47.5%) and tied in 21 (52.5%), with no worse scores. See Section 9.7 for the wider scenario evaluation.
 
 #### Backtracking vs MRV and Forward Checking
 
-<!-- Report the measured node counts and objective values. Separate the effects of individual heuristics only if experiments were actually performed. -->
+An ablation study isolates the effects of the two CSP heuristics. [`src/csp_ablation.py`](../src/csp_ablation.py) compares basic backtracking, MRV only, forward checking only and both combined. Each configuration receives identical prepared inputs, runs once for warm-up and is measured ten times, rotating execution order. This gives 240 measured executions and 24 excluded warm-up runs. Solver time includes variable and domain construction but excludes upstream reasoning and route computation. The recorded environment was Python 3.14.6 on macOS.
+
+| Scenario | Basic BT | MRV only | FC only | MRV + FC | Reduction with MRV |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Competing resources | 32 | 30 | 32 | 30 | 6.25% |
+| Knowledge-intensive | 113,844 | 103,023 | 113,844 | 103,023 | 9.51% |
+| Normal | 67 | 61 | 67 | 61 | 8.96% |
+| Road closure | 67 | 61 | 67 | 61 | 8.96% |
+| Shortage | 109 | 103 | 109 | 103 | 5.50% |
+| Specialist | 149 | 143 | 149 | 143 | 4.03% |
+
+All four configurations matched the exhaustive baseline's objective score in every scenario. MRV reduced recursive node counts by 4.03-9.51% (forward checking alone produced no reduction). This is consistent with the implementation: the basic consistency check already rejects reused responders before recursion, and `None` prevents domain wipeout when real responders run out. The experiment measures recursive nodes, not individual candidate checks.
 
 #### Search Effort and Execution Time
 
-<!-- Discuss node reductions, timing overhead and scalability. Include timings with methodology and units; avoid implying single runs are robust averages. -->
+| Scenario | Basic BT (ms) | MRV only (ms) | FC only (ms) | MRV + FC (ms) |
+| :--- | ---: | ---: | ---: | ---: |
+| Competing resources | 0.1703 | 0.2009 | 0.2089 | 0.2352 |
+| Knowledge-intensive | 436.7575 | 545.2430 | 745.3942 | 792.7976 |
+| Normal | 0.3238 | 0.3966 | 0.4295 | 0.4968 |
+| Road closure | 0.3195 | 0.3939 | 0.4407 | 0.4664 |
+| Shortage | 0.4851 | 0.7550 | 0.7123 | 0.7877 |
+| Specialist | 0.7213 | 0.9196 | 0.9186 | 1.2976 |
+
+![CSP heuristic ablation: recursive nodes and median execution time](../assets/evaluation/csp_ablation.png)
+
+*Source: [`csp_ablation.csv`](../assets/evaluation/csp_ablation.csv). Times are medians of ten runs (the chart uses logarithmic axes).*
+
+Basic backtracking was faster in every measured scenario. In the knowledge-intensive case, MRV plus forward checking explored 10,821 fewer nodes but took approximately 81.5% longer. The repeated consistency checks required by MRV and the domain copying required by forward checking introduce overhead that outweighed the node savings in this implementation. The results distinguish search effort from elapsed time and do not establish that the heuristics improve runtime at larger scales. The default CSP configuration exposes both techniques, while basic backtracking and greedy remain available for comparison. The experiment can be reproduced with `python -m src.csp_ablation`.
 
 ### 9.7 Scenario-Based Evaluation
 
