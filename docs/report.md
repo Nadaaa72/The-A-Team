@@ -1124,10 +1124,17 @@ Future improvements could include automatic simulation updates, real-world road 
 
 ## 11. Conclusion
 
-**Contributors:** All team members (suggested coordinator: Lea)  
-**Suggested length:** 150-250 words total
+**Contributors:** Lea Stanisavljevic 
 
-<!-- Summarise what was actually achieved, how knowledge-driven AI components work together, key verified findings and whether the revised MVP was met. Do not introduce new results or promise unimplemented features. -->
+This project successfully developed a knowledge-driven emergency response system that integrates knowledge representation, automated reasoning, informed search and constraint optimisation within a simulated Dublin road network.
+
+The knowledge base uses symbolic facts, ontology inheritance and forward chaining to determine incident priorities and resource requirements. A* and Dijkstra’s algorithms calculate estimated travel times, while the CSP component uses these results to produce feasible and priority-aware resource allocations. The integrated dashboard provides a visual representation of these decisions and their outcomes.
+
+Experimental results demonstrated the benefits and limitations of the selected AI techniques. In the competing-resources scenario, CSP fulfilled all three resource requirements compared with two using greedy allocation. In the knowledge-intensive scenario, CSP fulfilled all ten requirements, while greedy fulfilled nine. Across the 40 seeded random scenarios, CSP produced better objective scores in 19 cases and matched greedy in the remaining 21.
+
+The heuristic experiments also demonstrated that reducing search nodes does not necessarily improve execution time, highlighting the importance of practical evaluation alongside theoretical analysis. All 167 automated tests passed in the recorded final test run.
+
+The project achieved its revised minimum viable product by integrating explainable reasoning, route planning and resource allocation into a functional system. Although the implementation remains limited to simulated scenarios and static dispatch decisions, it provides a foundation for future improvements in scalability, dynamic replanning and emergency resource management.
 
 ---
 
