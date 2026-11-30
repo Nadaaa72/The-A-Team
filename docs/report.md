@@ -1152,12 +1152,6 @@ Response-target indicators identify delays after resource allocation but do not 
 
 Future improvements could include automatic simulation updates, real-world road network integration and more detailed error handling within the dashboard.
 
-### 10.6 Future Improvements
-
-<!-- Identify a small number of realistic extensions beyond the MVP, tied to limitations and experimental evidence. Clearly label them as future work. -->
-
----
-
 ## 11. Conclusion
 
 **Contributors:** Lea Stanisavljevic 
