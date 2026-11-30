@@ -122,7 +122,26 @@ The revised scope enabled the team to concentrate on the technical implementatio
 
 ### 2.1 Formal Problem Definition
 
-<!-- Define inputs, decisions and desired outputs for the system. Specify the sets of incidents, responders, resource requirements and weighted road network. -->
+### 2.1 Problem Definition
+
+The problem is to find emergency responders that are best for that scenario for multiple incidents while considering incident severity, resource requirements, vehicle availability and travel times.
+
+The system consists of the following sets:
+
+| Set | Description |
+| :--- | :--- |
+| Incidents (I) | A set of reported emergencies, including medical emergencies, fires and road collisions. |
+| Responders (R) | A set of emergency vehicles with different capabilities, locations and availability. |
+| Requirements (Q) | A set of individual resource requirements inferred by the knowledge base for each incident. |
+| Road network (G) | A weighted graph where nodes represent locations, edges represent roads and weights represent estimated travel times. |
+
+The inputs contain incident information, available responders, vehicle capabilities, road connections and road closures.
+
+The system has to make decisions about incident priorities, what capabilities a responder needs, the best routes and which responders should be assigned to each requirement.
+
+The desired outputs include incident assessments, reasoning explanations, calculated routes, estimated travel times, responder assignments and any unmet resource requirements.
+
+The overall goal is to provide suitable emergency assistance while prioritising more severe incidents, reducing travel times and preventing responders from being assigned to multiple requirements at the same time.
 
 ### 2.2 AIMA-Inspired Problem Formulation
 
