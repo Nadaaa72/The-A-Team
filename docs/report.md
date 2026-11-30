@@ -1030,7 +1030,7 @@ Future improvements could include expanding the network using real Dublin road d
 
 **Contributor:** Lea Stanisavljevic
 
-<!-- Exhaustive search, None domain values, static dispatch snapshot, individual requirement objective and absence of hard response-time limits. Avoid repeating Section 6.8. -->
+The solver performs exhaustive search without objective-based branch-and-bound pruning, limiting scalability as resource requirements and overlapping domains increase. The ablation study shows that heuristic overhead can exceed search-node savings. The model also treats dispatch as a static snapshot: a responder serves at most one role, without modelling service duration, subsequent availability or coordinated arrival times. Its objective prioritises individual unmet requirements rather than complete incident service or response-target compliance. Future work could introduce safe lexicographic lower bounds for pruning and compare the current solver with a minimum-cost matching formulation for this restricted assignment model. These improvements would require further validation since the current system is just an educational simulation, not an operational emergency dispatch policy.
 
 ### 10.4 Simulation and Data Limitations
 
@@ -1076,7 +1076,7 @@ Future improvements could include automatic simulation updates, real-world road 
 
 | Team Member | Primary Responsibility | Completed Contributions |
 | :--- | :--- | :--- |
-| Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
+| Lea Stanisavljevic | CSP & Dispatch Optimisation | Developed CSP modelling, backtracking, MRV, forward checking, greedy allocation and the dispatch interface. Added allocation tests and heuristic ablation, regenerated shared evaluation assets and verified the integrated test suite. |
 | Monike Ozeias Santos | Pathfinding & Search | Implemented the weighted road graph, Dijkstra and A* search algorithms, Haversine-based heuristic and responder-to-incident travel-time matrix. Developed algorithm comparison benchmarks and unit tests. Integrated the routing component with the simulation and CSP dispatch pipeline, supporting all six emergency scenarios.
 | Richard Taiwo | Knowledge Representation & Reasoning | Developed the knowledge base, ontology, inference rules and forward-chaining engine. Implemented priority assessment, resource inference and reasoning explanations, and created 24 automated tests to evaluate the reasoning component. |
 | Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
