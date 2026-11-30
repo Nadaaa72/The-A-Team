@@ -161,7 +161,25 @@ The dispatch problem is formulated as a constraint optimisation problem (Schoen-
 
 ### 2.6 Hard Constraints and Optimisation Objectives
 
-<!-- Distinguish feasibility from preferences. Explain availability, capability, reachability and unique allocation; then describe priority-ordered unmet requirements and weighted travel time. Refer to Section 6 for the exact objective. -->
+The dispatch problem distinguishes between hard constraints, which determine whether an allocation is feasible, and optimisation objectives, which determine the quality of a feasible allocation. This follows the constraint satisfaction principles introduced by Russell and Norvig (2021).
+
+The following hard constraints apply:
+
+- A responder must be available before being considered for allocation.
+- A responder must possess the required capability, either directly or through ontology inheritance.
+- A finite, non-negative travel time must exist between the responder and the incident.
+- Each responder can be assigned to at most one resource requirement.
+- Each resource requirement receives either one eligible responder or `None`, representing an unmet requirement.
+
+Among feasible allocations, the system minimises the following lexicographic objective:
+
+`(Unmet Critical, Unmet High, Unmet Medium, Unmet Low, Priority-Weighted Travel Time)`
+
+Priority ranks of 4, 3, 2 and 1 are assigned to Critical, High, Medium and Low incidents respectively. Weighted travel time is calculated by multiplying each assigned responder's travel time by the priority rank of its incident and summing these values.
+
+This ensures that reducing travel time cannot take precedence over fulfilling higher-priority resource requirements. Response-time targets are evaluated separately rather than enforced as hard constraints, allowing assistance to be allocated even when the target cannot be achieved.
+
+The implementation and objective function are discussed further in Section 6.
 
 ### 2.7 System Assumptions
 
