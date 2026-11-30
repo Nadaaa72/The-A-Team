@@ -1054,7 +1054,7 @@ Overall the system did what we set out to do. All the components work together, 
 
 **When does the CSP add value?** When several roles compete for the same vehicles. The competing resources scenario shows this with only 2 incidents and 3 vehicles, the knowledge-intensive scenario shows greedy leaving a Critical role empty, and in the random scenarios CSP was better 19 times out of 40 and never worse. This answers the question of why we need a CSP for a small problem. It's not about size, it's about vehicles that can do more than one job.
 
-**Why fewer nodes doesn't mean faster.** A* explored fewer nodes than Dijkstra but was slower, and MRV with forward checking explored fewer nodes than plain backtracking (103,023 against 113,844 in the knowledge-intensive scenario) but also took longer (about 0.57 against 0.32 seconds in our run). On small problems the extra work each step takes costs more than the nodes it saves.
+**Why fewer nodes doesn't mean faster.** A* explored fewer nodes than Dijkstra but was slower. Similarly, MRV with forward checking explored fewer nodes than plain backtracking (103,023 against 113,844 in the knowledge-intensive scenario) but had a higher median execution time (0.793 against 0.437 seconds across ten measured runs). This demonstrates that the computational overhead of applying heuristics can outweigh the benefits of exploring fewer nodes in the scenarios tested.
 
 **The knowledge base drives everything.** The CSP can only be as good as the requirements it's given. In the knowledge-intensive scenario it's the rules that decide there's a fuel leak needing fire cover and a high-rise needing a ladder, and that is what creates the competition for the aerial ladder.
 
