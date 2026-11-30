@@ -143,7 +143,18 @@ The overall goal is to provide suitable emergency assistance while prioritising 
 
 ### 2.2 AIMA-Inspired Problem Formulation
 
-<!-- Use a concise table comparing knowledge reasoning, pathfinding and dispatch. Explicitly identify initial state, state representation, actions, transition model, goal condition and cost/objective where applicable. Explain which components derive facts, which find paths and which optimise assignments. -->
+The system uses three complementary AI techniques, each with its own problem formulation. Knowledge representation and reasoning derives information from incident reports, pathfinding searches for efficient routes through the road network, and constraint satisfaction determines how available responders should be allocated.
+
+| Element | Knowledge Representation and Reasoning | Pathfinding and Search | CSP and Dispatch Optimisation |
+|---|---|---|---|
+| **Initial state** | An incident report containing information such as emergency type, casualties, symptoms, hazards and trapped individuals. | The current location of an emergency responder. | An empty assignment, together with inferred resource requirements, available responders and calculated travel times. |
+| **State representation** | Symbolic facts stored in working memory, alongside the rules used to derive new information. | Locations represented as nodes in a weighted road graph. | A partial assignment mapping individual resource requirements to eligible responders or `None` if unmet. |
+| **Actions** | Match facts against IF-THEN rules and apply rules whose conditions are satisfied. | Travel between connected locations in the road network. | Assign an eligible, unused responder to a requirement or assign `None`. |
+| **Transition model** | Conclusions from fired rules are added to working memory as new facts, which can activate further rules. | Move from the current node to an adjacent node, accumulating the travel time of the road used. | Extend the partial assignment. Forward checking removes an assigned responder from the remaining domains. |
+| **Goal condition** | Reach a fixed point where no further facts can be inferred, producing a final incident assessment. | Reach the location of the incident. | Every resource requirement has a decision and all hard constraints are satisfied. |
+| **Cost/objective** | No numerical path cost is used. The system derives supported conclusions and resolves competing priority candidates by selecting the highest priority. | Minimise the accumulated estimated travel time along the route. | Minimise unmet requirements in priority order (Critical, High, Medium and Low), followed by priority-weighted travel time. |
+
+The three formulations are connected through the integration pipeline. The knowledge base determines incident priorities and resource requirements, which are used by the dispatch component. Pathfinding calculates the estimated travel times between responders and incidents, providing the dispatch component with the information needed to evaluate possible assignments. The CSP then produces the final responder allocation while respecting availability, capability, reachability and unique assignment constraints. This allows the three techniques to work together as part of one emergency response system.
 
 ### 2.3 Knowledge Reasoning Formulation
 
@@ -460,7 +471,29 @@ The graph supports bidirectional roads, meaning that a connection can be travell
 
 A sample network was created in `src/sample_network.py` to test the system. It contains seven locations, including emergency service bases, hospitals and incident locations, connected by ten bidirectional roads. The network uses simulated locations and estimated travel times rather than live road or traffic data.
 
-<!-- Optional: include a labelled diagram of the actual weighted graph. -->
+The following diagram illustrates the sample weighted road network, including the connections between locations and their estimated travel times. All roads are bidirectional, and the edge weights represent travel times in minutes.
+
+```mermaid
+graph TD
+    M["Mater Hospital"]
+    S["St James's Hospital"]
+    D["Dublin Fire Brigade HQ"]
+    A["Ambulance Base North"]
+    I1["Incident 1 - Smithfield"]
+    I2["Incident 2 - O'Connell Street"]
+    I3["Incident 3 - Rathmines"]
+
+    M ---|"6 min"| A
+    M ---|"5 min"| I2
+    M ---|"8 min"| I1
+    D ---|"5 min"| I1
+    D ---|"7 min"| I2
+    S ---|"8 min"| D
+    S ---|"7 min"| I3
+    I3 ---|"9 min"| I2
+    A ---|"6 min"| I2
+    A ---|"7 min"| I1
+```
 
 ### 5.3 Dijkstra's Algorithm
 
