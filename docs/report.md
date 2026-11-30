@@ -202,10 +202,10 @@ This method uses concepts that were covered in the Knowledge Driven AI module, s
 I created the domain vocabulary in ontology.py, which focuses on incident types, symptoms, hazards, priorities and responder capabilities.
 
 The knowledge graph in knowledge.py shows relationships using subject-predicate-object triples. Some examples of this are;
-•	("als_ambulance", "subClassOf", "bls_ambulance")
-•	("bls_ambulance", "provides", "bls")
-•	("als_ambulance", "provides", "als")
-•	("aerial_ladder", "subClassOf", "fire_engine")
+- `("als_ambulance", "subClassOf", "bls_ambulance")`
+- `("bls_ambulance", "provides", "bls")`
+- `("als_ambulance", "provides", "als")`
+- `("aerial_ladder", "subClassOf", "fire_engine")`
 
 Class inheritance lets specialised vehicles to inherit capabilities from their parent classes. The graph helps pattern based queries through select(), relationship traversal with reachable() and breadth first search through bfs_path(). These methods let relationships and inherited capabilities to be found without manually duplicating information.
 
@@ -248,9 +248,12 @@ These facts work with the domain vocabulary and are kept in the inference engine
 
 The rules in rules.py include conditions, conclusions, descriptions and optional numerical guards. Variables like ?i let the same rule be used for different incidents.
 
-Rule	                             IF	                        THEN
-life_threat_symptom_severe_bleeding	 Severe bleeding present	Infer life_threat
-life_threat_trapped_in_collision	 Collision AND entrapment	Infer life_threat
+| Rule | IF | THEN |
+|---|---|---|
+| `life_threat_symptom_severe_bleeding` | Severe bleeding is present | Infer `life_threat` |
+| `life_threat_trapped_in_collision` | Collision AND entrapment | Infer `life_threat` |
+| `multiple_casualties` | Casualties >= 3 | Infer `multi_casualty` |
+| `cand_critical_life_threat` | Life threat exists | Infer Critical priority candidate |
 
 Intermediate facts let multiple rules improve on each other. Numerical guards such as “?n” and “>=” help to back comparisons without needed different rules for every casualty count.
 
@@ -291,11 +294,12 @@ flowchart TD
 
 Different rules can infer other priority candicates for the same incident. The resolve_priority() method gets the highest ranked candidate.
 
-Priority	Rank	Response target
-Critical	4	    8 minutes
-High	    3	    15 minutes
-Medium	    2	    30 minutes
-Low	        1	    60 minutes
+| Priority | Rank | Response target |
+|---|---:|---:|
+| Critical | 4 | 8 minutes |
+| High | 3 | 15 minutes |
+| Medium | 2 | 30 minutes |
+| Low | 1 | 60 minutes |
 
 If there was no priority candidate that was inferred, the incident falls back to Low priority. The resolved priority is put into working memory which allows response targets and priority dependent requirements to be inferred.
 These marks and severity classes are not official emergency response protocols and are just simulation values.
