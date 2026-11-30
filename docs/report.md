@@ -727,7 +727,29 @@ Overall, the evaluation shows that both algorithms calculate equivalent shortest
 
 **Contributor:** Richard Taiwo
 
-<!-- Use expected vs actual priorities, requirement counts, conflict resolution, capability inheritance and proof/trace checks. Record actual test results including negative cases. -->
+The knowledge representation and reasoning section was evaluated with different emergency scenarios to see whether the system could correctly identify incident priorities and resource requirements. The test goes over medical emergencies, fires and road collisions all at different levels of severity.
+
+Test scenario	Expected priority	   Actual priority	      Expected resource count	        Result
+Cardiac arrest	Critical	           Critical	                         1	                    Pass
+Minor injury	Low	                   Low	                             1	                    Pass
+Chest pain	    High	               High	                             1	                    Pass
+High-rise fire	Critical	           Critical	                         5	                    Pass
+Collision with entrapment and fuel leak	Critical	Critical	         4	                    Pass
+Collision without injuries	Low	       Low	                             0	                    Pass
+Blocked road	Medium	               Medium	                         0	                    Pass
+Mass casualty incident	Critical	   Critical	                         5	                    Pass
+
+All 24 tests passed, showing that the reasoning component behaved as expected across the tested scenarios. However, these results only confirm correctness within the implemented simulation rules and do not guarantee accuracy in real-world emergency situations.
+
+I tested conflict resolution with an occupied building and a medium sized fire. I expected that High and Medium priority would be created, and High being chosen as the final priority.
+
+Capability inheritance was checked by seeing whether an ALS ambulance could give both ALS and BLS capabilities and whether an aerial ladder could give both aerial assistance and fire suppression. The tests also checked whether unnecessary bls requirements are removed when replaced by ALS.
+
+I tested the inference engine to see whether rules could fire across many rounds and if reasoning stopped happening when no new facts could be derived. I made sure to add explanation checks to see that conclusions can be traced back to the rules and facts that supported them.
+
+Negative test cases involved incident types that were invalid, unsupported symptoms, negative casualty numbers and facts that couldn’t be derived. These tests see if invalid information is rejected and unsupported conclusions are not created.
+
+One limitation is that the system can only reason with the facts and rules that are given to it. Even though the tests are designed to go over many different emergency situations, they cant ensure that every real world emergency would be assessed correctly. The priority and resource requirements are also based on simplified rules rather than official emergency dispatch rules.
 
 ### 9.6 CSP and Dispatch Evaluation
 
