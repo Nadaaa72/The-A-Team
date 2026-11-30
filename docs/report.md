@@ -200,7 +200,22 @@ The implementation and objective function are discussed further in Section 6.
 
 ### 2.7 System Assumptions
 
-<!-- Document simulated data, static inputs during a dispatch calculation, resource limits and any assumptions about graph weights and response targets. -->
+The system uses simulated data rather than live emergency information. Six predefined scenarios are stored as JSON files in data/scenarios/, covering normal operations, resource shortages, specialist requirements, road closures, competing resources and knowledge-intensive incidents.
+
+The simulation also supports randomly generated scenarios through simulation.py, with five incidents and five responders by default. A random seed allows the same scenarios to be generated again for consistent testing.
+
+The following assumptions are made:
+
+- Incident information, responder locations, vehicle availability and road conditions remain unchanged during each dispatch calculation.
+- The number of available responders is limited, and each responder can only be assigned to one resource requirement at a time.
+- Resource requirements can remain unmet if suitable responders are unavailable.
+- The road network consists of seven locations and ten bidirectional roads before road closures are applied.
+- Road weights represent predefined estimated travel times in minutes rather than live traffic conditions.
+- Road closures are simulated by removing connections in both directions.
+- Response targets are set to 8, 15, 30 and 60 minutes for Critical, High, Medium and Low priorities respectively.
+- Response targets are used to evaluate dispatch performance rather than acting as hard constraints.
+
+These assumptions simplify the emergency dispatch problem and allow the AI components to be tested under controlled and repeatable conditions. The system is designed for educational purposes rather than real-world emergency dispatch.
 
 ---
 
