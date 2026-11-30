@@ -1186,7 +1186,7 @@ Future improvements could include automatic simulation updates, real-world road 
 
 | Team Member | AI Tools Used (if any) | Nature of Assistance |
 | :--- | :--- | :--- |
-| Lea Stanisavljevic | To be completed | To be completed |
+| Lea Stanisavljevic | ChatGPT | Used as a support tool throughout the project to assist with brainstorming, problem formulation, understanding AI algorithms, implementation guidance, debugging, testing, interpreting experimental results and documentation drafting. All AI-assisted outputs were reviewed and tested. |
 | Monike Ozeias Santos | ChatGPT | Used as a support tool for explaining programming concepts, troubleshooting errors, debugging assistance, understanding testing and integration issues, and reviewing documentation. The implementation of the pathfinding algorithms, graph, travel-time matrix and tests was carried out by me. |
 | Richard Taiwo | ChatGPT | AI was used as a support tool to help plan the reasoning approach, assist with code development and formatting, identify and resolve errors, and improve the structure and wording of the report. |
 | Nada Abassi | Claude (Anthropic) | Helped me plan my approach, organise my report sections and understand concepts I wasn't sure about. I also used it as support when writing simulation.py and evaluation.py. I made the decisions about what to build, and I reviewed and tested everything against my teammates' code. |
