@@ -1074,7 +1074,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | :--- | :--- | :--- |
 | Lea Stanisavljevic | CSP & Dispatch Optimisation | To be completed by Lea |
 | Monike Ozeias Santos | Pathfinding & Search | Implemented the weighted road graph, Dijkstra and A* search algorithms, Haversine-based heuristic and responder-to-incident travel-time matrix. Developed algorithm comparison benchmarks and unit tests. Integrated the routing component with the simulation and CSP dispatch pipeline, supporting all six emergency scenarios.
-| Richard Taiwo | Knowledge Representation & Reasoning | To be completed by Richard |
+| Richard Taiwo | Knowledge Representation & Reasoning | Developed the knowledge base, ontology, inference rules and forward-chaining engine. Implemented priority assessment, resource inference and reasoning explanations, and created 24 automated tests to evaluate the reasoning component. |
 | Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
 | Hania Amear | System Integration, Testing & Dashboard Development |Designed and implemented the central integration pipeline connecting simulation, knowledge-based reasoning, pathfinding and CSP dispatch. Established consistent component interfaces, validated scenario inputs and developed end-to-end regression tests covering all six scenarios. Implemented algorithm comparisons, reasoning explanations, response-target indicators and interactive Folium route visualisations within the Streamlit dashboard. Contributed to system architecture, technical documentation and integration validation. |
 
@@ -1107,7 +1107,7 @@ Future improvements could include automatic simulation updates, real-world road 
 | :--- | :--- | :--- |
 | Lea Stanisavljevic | To be completed | To be completed |
 | Monike Ozeias Santos | ChatGPT | Used as a support tool for explaining programming concepts, troubleshooting errors, debugging assistance, understanding testing and integration issues, and reviewing documentation. The implementation of the pathfinding algorithms, graph, travel-time matrix and tests was carried out by me. |
-| Richard Taiwo | To be completed | To be completed |
+| Richard Taiwo | ChatGPT | AI was used as a support tool to help plan the reasoning approach, assist with code development and formatting, identify and resolve errors, and improve the structure and wording of the report. |
 | Nada Abassi | Claude (Anthropic) | Helped me plan my approach, organise my report sections and understand concepts I wasn't sure about. I also used it as support when writing simulation.py and evaluation.py. I made the decisions about what to build, and I reviewed and tested everything against my teammates' code. |
 | Hania Amear | To be completed | To be completed |
 
