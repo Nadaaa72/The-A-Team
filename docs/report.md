@@ -553,6 +553,42 @@ Future improvements could include expanding the road network, incorporating real
 
 Dispatch is implemented in [`src/csp.py`](../src/csp.py) and exposed through [`src/dispatch.py`](../src/dispatch.py). Selecting the nearest responder independently for each requirement can reserve a specialist vehicle for a general task and leave another requirement unmet. Constraint optimisation instead considers the combined allocation. The implementation applies the CSP concepts covered in lab 5, including backtracking, Minimum Remaining Values (MRV) and forward checking, adapted to permit shortages and optimise feasible assignments (Schoen-Phelan, 2026d).
 
+```mermaid
+flowchart TD
+    A["Knowledge Base<br/>Incident priorities and resource requirements"]
+    B["Pathfinding<br/>Responder-to-incident travel-time matrix"]
+    C["Available Responders<br/>Capabilities and availability"]
+
+    A --> D
+    B --> D
+    C --> D
+
+    subgraph CSP["CSP Dispatch Optimisation"]
+        D["Construct Variables and Domains"]
+        D --> E["Apply Hard Constraints"]
+        E --> F["Backtracking Search"]
+        G["Minimum Remaining Values"] -.-> F
+        H["Forward Checking"] -.-> F
+        F --> I["Evaluate Lexicographic Objective"]
+        I --> J["Select Best Feasible Allocation"]
+    end
+
+    J --> K["Dispatch Interface"]
+    K --> L["Dashboard and Evaluation"]
+
+    classDef input fill:#e8f0fe,stroke:#4267a8,color:#172b4d
+    classDef process fill:#e6f4ea,stroke:#388e5c,color:#173d29
+    classDef heuristic fill:#fff3dc,stroke:#c58b32,color:#684710
+    classDef output fill:#f0e8fa,stroke:#8055ad,color:#42265f
+
+    class A,B,C input
+    class D,E,F,I,J process
+    class G,H heuristic
+    class K,L output
+```
+
+*Figure: CSP dispatch optimisation workflow, illustrating how knowledge-based reasoning, travel-time calculations and responder capabilities are combined to produce feasible, priority-aware resource allocations.*
+
 ### 6.2 Formal CSP Representation
 
 #### Variables
