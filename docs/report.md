@@ -42,12 +42,9 @@
 
 ---
 
-> **Draft writing guidance - remove this note and the word-count targets before final submission.** Aim for approximately 4,950-6,850 words across the whole report, excluding references, front matter, tables, diagrams and code examples. These are flexible team planning targets, not a word limit in the assignment brief. Write only what is needed to explain and evidence the implementation. Use actual results, cite sources used, and distinguish implemented features from planned improvements. The suggested leads should coordinate shared sections and obtain team approval. Comments beneath headings are editing prompts and do not render on GitHub.
-
 ## 1. Introduction
 
-**Contributors:** everyone 
-**Suggested length:** 350-450 words total
+**Contributors:** All team members 
 
 ### 1.1 Problem Background
 
@@ -73,8 +70,7 @@
 
 ## 2. AI Problem Formulation
 
-**Contributors:** everyone 
-**Suggested length:** 350-500 words total
+**Contributors:** All team members 
 
 ### 2.1 Formal Problem Definition
 
@@ -113,7 +109,7 @@ The resulting shortest travel times are stored in a responder-to-incident travel
 
 ### 2.5 Constraint Optimisation Formulation
 
-<!-- Lea: describe partial assignments as states, assignment of an eligible responder or None as actions, and a complete feasible decision as the goal. Explain why the best goal state is selected using an objective function. -->
+The dispatch problem is formulated as a constraint optimisation problem. The initial state is an empty assignment, and each subsequent state contains decisions for a subset of the inferred resource requirements. An action assigns an eligible, unused responder to an unassigned requirement or records it as unmet (`None`). The transition adds that decision to the partial assignment. A goal state contains a decision for every requirement and satisfies the hard constraints. Rather than accepting the first feasible goal, the solver selects the assignment that minimises unmet requirements in descending priority order, followed by priority-weighted travel time (Section 6.5).
 
 ### 2.6 Hard Constraints and Optimisation Objectives
 
@@ -129,7 +125,6 @@ The resulting shortest travel times are stored in a responder-to-incident travel
 
 **Lead contributor:** Hania Amear  
 **Supporting contributors:** All team members  
-**Suggested length:** 250-350 words total
 
 ### 3.1 Architecture Overview
 
@@ -195,7 +190,6 @@ Installation requirements and execution instructions are provided in the [README
 ## 4. Knowledge Representation and Reasoning
 
 **Contributor:** Richard Taiwo ([@richytaiwo](https://github.com/richytaiwo))  
-**Suggested length:** 700-900 words total
 
 ### 4.1 Overview and Design Justification
 
@@ -335,7 +329,6 @@ From this, the resulting requirements are:
 •	C1:fire_suppression#1
 This shows multi stage reasoning, going from incident facts to actionable requirements. Section 8.5 expands on this.
 
-
 ### 4.10 Integration with CSP Dispatch
 
 Every inferred responder requirement turns into a CSP variable. Ontology derives capabilities choose which vehicles are better for each role, as well as availability and reachability checks.
@@ -348,7 +341,6 @@ This integration joins symbolic reasoning with resource allocation while keeping
 ## 5. Pathfinding and Search
 
 **Contributor:** Monike Ozeias Santos ([@monikeoz](https://github.com/monikeoz))  
-**Suggested length:** 600–800 words total (existing text may exceed this; do not remove useful evidence solely to meet the target)
 
 ### 5.1 Overview
 
@@ -486,56 +478,100 @@ Future improvements could include expanding the road network, incorporating real
 ## 6. CSP and Dispatch Optimisation
 
 **Contributor:** Lea Stanisavljevic ([@bytelea](https://github.com/bytelea))  
-**Suggested length:** 700–900 words total
 
 ### 6.1 Overview and Design Justification
 
-<!-- Describe the allocation problem and why constraint optimisation is appropriate. Link src/csp.py and src/dispatch.py. -->
+Dispatch is implemented in [`src/csp.py`](../src/csp.py) and exposed through [`src/dispatch.py`](../src/dispatch.py). Selecting the nearest responder independently for each requirement can reserve a specialist vehicle for a general task and leave another requirement unmet. Constraint optimisation instead considers the combined allocation. The implementation applies the CSP concepts covered in lab 5, including backtracking, Minimum Remaining Values (MRV) and forward checking, adapted to permit shortages and optimise feasible assignments.
 
 ### 6.2 Formal CSP Representation
 
 #### Variables
 
-<!-- Each inferred resource requirement/slot is a variable, rather than each incident being a single variable. Include an actual role identifier. -->
+The CSP is represented by $(X,D,C)$: variables, domains and constraints. Each variable $x_j \in X$ represents one inferred resource requirement, not an entire incident. For example, `Incident 1:bls#1` represents the first Basic Life Support (BLS) requirement at Incident 1. Multiple slots allow one incident to require several responders.
 
 #### Domains
 
-<!-- Eligible responders plus None; explain availability, capability, reachability and travel-time ordering. -->
+The domain of each CSP variable consists of all eligible responders that can fulfil the corresponding resource requirement, together with `None`, which represents an unmet requirement.
+
+A responder is included in the domain only if:
+
+- **Availability:** The responder is currently available.
+- **Capability:** The responder provides the required capability, either directly or through ontology inheritance.
+- **Reachability:** A finite, non-negative travel time exists between the responder and the incident.
+
+For example, a BLS requirement may have the following domain:
+
+`D(Incident 1:bls#1) = {Ambulance 1, Ambulance 2, None}`
+
+Eligible responders are ordered by increasing travel time, with responder identifiers used to break ties. `None` is placed last so that real responders are considered first.
+
+Negative travel times for otherwise eligible responders are rejected as invalid inputs.
 
 #### Hard Constraints
 
-<!-- Explain unique allocation and all eligibility constraints; distinguish a valid partial service outcome from an invalid assignment. -->
+Every real assignment must satisfy availability, capability and reachability. For distinct variables $j,k$, if both assignments are real responders, $x_j\ne x_k$. This prevents double-booking across all incidents and slots. `None` may occur repeatedly: an unmet requirement is a valid outcome under resource scarcity, whereas an incompatible or duplicate assignment is invalid.
 
 #### Optimisation Preferences
 
-<!-- Explain priority and travel time preferences, and why unmet roles are permitted. -->
+Among feasible assignments, higher-priority unmet requirements are minimised before lower-priority ones. Travel cost breaks ties between assignments with identical unmet counts. This distinction prevents a short journey from being preferred at the expense of a higher-priority requirement.
 
 ### 6.3 Knowledge Base and Ontology Integration
 
-<!-- Explain how incident assessments, ontology inheritance and the responder-to-incident travel matrix build the CSP. Include a capability inheritance example. -->
+The knowledge base supplies incident assessments containing inferred priorities and resource requirements. Domain construction queries `DISPATCH_ONTOLOGY.capabilities_of_class()` rather than matching vehicle names directly. An ALS ambulance inherits BLS capability, while an aerial ladder inherits fire suppression capability from the fire engine class. These inherited capabilities create overlapping domains. The routing component supplies the responder to incident travel time matrix (unreachable responders are excluded). Dispatch therefore depends on symbolic reasoning and route search, rather than a separate hard coded allocation policy.
 
 ### 6.4 Allocation Algorithms
 
 #### Basic Backtracking
 
-<!-- Describe recursive search, consistency checking, complete assignment scoring and selection of the best feasible solution. -->
+The recursive solver starts with an empty assignment, selects the first unassigned variable, tries consistent domain values and undoes each decision after exploring its descendants. Every complete feasible assignment is scored, retaining the best one. It does not stop at the first feasible solution.
 
 #### Minimum Remaining Values (MRV)
 
-<!-- Explain selection by remaining eligible responders, priority tie-break and why None is excluded from that count. -->
+MRV selects the unassigned variable with the fewest currently consistent real responders. `None` is excluded from this count because it does not provide service. Ties are broken by higher incident priority, then role identifier. This prioritises constrained requirements, such as a specialist role with only one eligible vehicle.
 
 #### Forward Checking
 
-<!-- Show how an assigned responder is removed from remaining domains. Explain why None means a domain does not become empty solely because eligible responders run out. -->
+After assigning a real responder, forward checking copies the domains and removes that responder from all remaining unassigned domains. Copying prevents changes from leaking into other search branches. The `None` option means domains do not become empty solely because real responders run out. Forward checking filters redundant candidate values but does not independently prune additional recursive states in the measured scenarios.
 
 #### Greedy Baseline
 
-<!-- Explain priority order, nearest eligible responder selection and absence of reconsideration. -->
+Greedy allocation processes requirements in descending priority order, breaking ties by role identifier, and selects the nearest consistent responder. Unlike backtracking, it never revisits earlier decisions. It provides a fast baseline for assessing whether global optimisation improves allocation quality.
 
 ### 6.5 Lexicographic Optimisation Objective
 
-<!-- Define the ordered score (unmet Critical, High, Medium, Low requirements, priority-weighted travel time), the rank values and weighted sum. Lower lexicographic score is better. Distinguish requirement coverage from number of fully served incidents and hard response-time constraints. -->
+The CSP evaluates each complete assignment using a five-element score:
 
+`(Unmet Critical, Unmet High, Unmet Medium, Unmet Low, Weighted Travel Time)`
+
+The objective is to minimise this score in lexicographic order, meaning that the elements are compared from left to right.
+
+| Priority | Weight |
+| :--- | ---: |
+| Critical | 4 |
+| High | 3 |
+| Medium | 2 |
+| Low | 1 |
+
+The optimisation follows this order:
+
+1. Minimise unmet Critical requirements.
+2. Minimise unmet High requirements.
+3. Minimise unmet Medium requirements.
+4. Minimise unmet Low requirements.
+5. Minimise priority-weighted travel time.
+
+Weighted travel time is calculated by multiplying each assigned responder's travel time by the corresponding incident's priority weight and summing the results.
+
+For example, consider two possible allocation scores:
+
+- **Assignment A:** `(0, 0, 0, 0, 40)`
+- **Assignment B:** `(0, 0, 1, 0, 20)`
+
+Assignment A is preferred because it satisfies every resource requirement, even though its weighted travel time is higher. Assignment B leaves one Medium priority requirement unmet.
+
+Python's built-in tuple comparison supports this optimisation directly, without requiring an arbitrary penalty value for unmet requirements.
+
+Coverage is measured per resource requirement rather than per fully served incident. Simulated response targets are evaluated separately and are not enforced as hard constraints or included directly in the optimisation objective.
 ### 6.6 Justification for CSP and Worked Allocation Example
 
 <!-- Use the controlled competing-resources test: two equally prioritised BLS requirements, Ambulance 1 can reach both, Ambulance 2 can only reach Incident 1. Include the actual time matrix and explain why greedy fulfils 1/2 while CSP fulfils 2/2. Refer to Section 9.6 for measured evaluation. -->
