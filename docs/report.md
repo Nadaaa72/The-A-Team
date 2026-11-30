@@ -207,6 +207,29 @@ The knowledge graph in knowledge.py shows relationships using subject-predicate-
 
 Class inheritance lets specialised vehicles to inherit capabilities from their parent classes. The graph helps pattern based queries through select(), relationship traversal with reachable() and breadth first search through bfs_path(). These methods let relationships and inherited capabilities to be found without manually duplicating information.
 
+```mermaid
+graph BT
+    A[Ambulance] -->|subClassOf| V[Vehicle]
+    F[Fire Appliance] -->|subClassOf| V
+    R[Rescue Tender] -->|subClassOf| V
+
+    BLS[BLS Ambulance] -->|subClassOf| A
+    ALS[ALS Ambulance] -->|subClassOf| BLS
+
+    FE[Fire Engine] -->|subClassOf| F
+    AL[Aerial Ladder] -->|subClassOf| FE
+
+    BLS -.->|provides| C1[BLS]
+    ALS -.->|provides| C2[ALS]
+    FE -.->|provides| C3[Fire Suppression]
+    AL -.->|provides| C4[Aerial]
+    R -.->|provides| C5[Rescue Tools]
+    R -.->|provides| C6[Hazmat]
+```
+
+*Figure 4.1: Emergency vehicle ontology showing class relationships and responder capabilities.*
+
+
 ### 4.3 Symbolic Facts and Knowledge Base
 
 The IncidentReport class stands for emergency information, such as casualties, symptoms, hazards and trapped individuals. Input validation stops unsupported values from entering the knowledge base.
@@ -240,26 +263,78 @@ Inference happens in two stages. The first gains incident characteristics and pr
 
 The engine also supports fact queries and backward proof tracing with previously logged justifications instead of independent goal-driven backward chaining.
 
+```mermaid
+flowchart TD
+    A[Incident Report] --> B[Validate and Convert to Facts]
+    B --> C[Working Memory]
+    C --> D[Match Rules and Evaluate Guards]
+    D --> E{New Facts Derived?}
+    E -->|Yes| F[Add New Facts]
+    F --> C
+    E -->|No| G[Fixed Point Reached]
+    G --> H[Resolve Priority Candidates]
+    H --> I[Assert Final Priority]
+    I --> J[Second Forward-Chaining Phase]
+    J --> K[Extract Resource Requirements]
+    K --> L[Remove Superseded Requirements]
+    L --> M[Final Incident Assessment]
+    M --> N[CSP Dispatch]
+    M --> O[Reasoning Explanations]
+```
+
+*Figure 4.2: Two-stage forward-chaining inference mechanism and integration with CSP dispatch.*
+
+
 ### 4.6 Priority Assessment and Conflict Resolution
 
-<!-- Explain priority candidates, selection of the highest priority and handling of conflicting or absent candidates. Discuss response targets as simulation values, not official protocols. -->
+Different rules can infer other priority candicates for the same incident. The resolve_priority() method gets the highest ranked candidate.
+
+Priority	Rank	Response target
+Critical	4	    8 minutes
+High	    3	    15 minutes
+Medium	    2	    30 minutes
+Low	        1	    60 minutes
+
+If there was no priority candidate that was inferred, the incident falls back to Low priority. The resolved priority is put into working memory which allows response targets and priority dependent requirements to be inferred.
+These marks and severity classes are not official emergency response protocols and are just simulation values.
 
 ### 4.7 Resource Inference and Capability Inheritance
 
-<!-- Describe inferred resource slots, multiple requirements, ALS/BLS relationship and removal of superseded requirements where implemented. -->
+The system infers requirements for basic life support (BLS), advanced life support (ALS), fire suppression, aerial assistance, rescue tools and dangerous material response.
+
+Each requirement has an incident identifier, capability and slot number, such as C1:bls#2. This would be an additional BLS role for incident C1.
+
+Multiple requirements are merged. When both ALS and BLS are inferred for the first medical role, the BLS requirement is replaced because ALS gives both capabilities. Other ambulance slots stay available for any incident that may contain multiple casualties.
 
 ### 4.8 Reasoning Traces and Explainability
 
-<!-- Describe how the system records the facts and rules supporting a conclusion. Distinguish rule-based explanations from dispatch eligibility explanations. -->
+The inference engine keeps track of the rules and facts that are used to derive conclusions. Methods such as explain_priority() and explain_requirement() give explanations for different decisions.
+
+The logic_checks.py file also adds truth table entailment checks for certain derivations.
+
+Reasoning explanations show why an incident received priority or needs a capability. Dispatch explanations show why a certain vehicle was chosen based on capability, availability or reachability.
 
 ### 4.9 Worked Reasoning Example
 
-<!-- Show an actual input, fired rules, intermediate facts, priority and resulting resource requirements. Reference the full-system example in Section 8.5. -->
+Using incident C1, a collision that has 3 casualties, severe bleeding, two trapped individuals and a fuel leak, the rules life_threat_symptom_severe_bleeding, entrapment_detected, multiple_casualties and escalating_hazard_fuel_leak derive the intermediate facts life_threat, entrapment, multi_casualty abd escalation.
+
+Other rules will then create Critical, High and Medium priority candidates.  Conflict resolution selects critical which will give an eight minute response target.
+
+From this, the resulting requirements are:
+•	C1:als#1
+•	C1:bls#2
+•	C1:rescue_tools#1
+•	C1:fire_suppression#1
+This shows multi stage reasoning, going from incident facts to actionable requirements. Section 8.5 expands on this.
+
 
 ### 4.10 Integration with CSP Dispatch
 
-<!-- Explain how the inference output becomes CSP variables and how ontology-derived capabilities determine domain eligibility. Keep allocation algorithm details in Section 6. -->
+Every inferred responder requirement turns into a CSP variable. Ontology derives capabilities choose which vehicles are better for each role, as well as availability and reachability checks.
 
+The inferred priority also impacts the allocation objective, making sure that important requirements are given greater priority.
+
+This integration joins symbolic reasoning with resource allocation while keeping the knowledge base and dispatch algorithms separate, which is expanded on in Section 6.
 ---
 
 ## 5. Pathfinding and Search
