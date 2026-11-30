@@ -86,7 +86,15 @@
 
 ### 2.3 Knowledge Reasoning Formulation
 
-<!-- Richard: describe initial incident facts, rule firing, derived facts, priority conflict resolution, termination and the reasoning goal. -->
+The knowledge representation and reasoning issue mainly aims on working out how severe an emergency is and checking the resources that are needed. The system gets incident information like emergency type, casualties, symptoms, hazards or if there is anyone trapped.
+
+This information is given as symbolic facts and stored in working memory. IF-THEN rules fire when all their conditions are met, allowing new facts to be derived. For example, severe bleeding allows the system to identify a threat to life.
+
+Forward chaining is used to apply rules repeatedly until there are no new facts that can be inferred, known as reaching a fixed point.
+
+If multiple priority levels are created, conflict resolution is used to select the highest priority. If none are created, the system defaults to Low.
+
+The reasoning goal is to produce an incident priority, target response time, required responder capabilities and explanations. These outputs are given to the constraint satisfaction section to assign suitable vehicles.
 
 ### 2.4 Pathfinding Formulation
 
