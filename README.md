@@ -133,7 +133,7 @@ The following is a normal-scenario result from an earlier local integration run,
 | Incident 2 | Advanced life support | Ambulance 1 | 5 min |
 | Incident 3 | Basic life support | Ambulance 2 | 7 min |
 
-All four resource requirements were fulfilled, all three incidents were fully served, and total estimated travel time was 24 minutes. The lexicographic score was `(0, 0, 0, 0, 58)`.
+All four resource requirements were fulfilled, all three incidents were fully served, and total estimated travel time was 24 minutes. The lexicographic score was `(0, 0, 0, 0, 70)`.
 
 In this scenario, Incident 2 reports a simulated cardiac arrest. The rule base derives a life-threatening condition, Critical priority and a need for advanced medical care. The ontology identifies ALS-capable vehicles, the routing component supplies travel costs, and the CSP solver assigns an eligible responder while considering the requirements of the other incidents.
 
