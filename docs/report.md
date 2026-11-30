@@ -48,7 +48,7 @@
 
 ### 1.1 Problem Background
 
-<!-- Introduce the problem of coordinating multiple incidents and limited emergency responders. Explain why this is a knowledge-driven AI problem rather than simply a route-finding task. -->
+Emergency resource allocation requires the coordination of limited responders under time-sensitive conditions. Research on emergency resource allocation in Europe discusses the potential of AI to improve coordination and allocation, while research on ambulance demand forecasting examines how machine learning can support resource planning (Kalogiannidis et al., 2026; Butsingkorn, Apichottanakul and Arunyanart, 2026). Our project addresses a different part of this problem: it uses symbolic reasoning, route search and constraint optimisation to allocate responders to known incidents in a simulated environment.
 
 ### 1.2 Project Aim and Objectives
 
@@ -60,7 +60,7 @@
 
 ### 1.4 Justification of AI Techniques
 
-<!-- Briefly explain why symbolic reasoning, informed search and constraint optimisation are appropriate and how they complement one another. Leave algorithm details to Sections 4–6. -->
+<!-- Briefly explain why symbolic reasoning, informed search and constraint optimisation are appropriate and how they complement one another. Leave algorithm details to Sections 4-6. -->
 
 ### 1.5 Response to Proposal Feedback
 
@@ -86,7 +86,7 @@ The knowledge representation and reasoning issue mainly aims on working out how 
 
 This information is given as symbolic facts and stored in working memory. IF-THEN rules fire when all their conditions are met, allowing new facts to be derived. For example, severe bleeding allows the system to identify a threat to life.
 
-Forward chaining is used to apply rules repeatedly until there are no new facts that can be inferred, known as reaching a fixed point.
+Forward chaining is used to apply rules repeatedly until there are no new facts that can be inferred, known as reaching a fixed point (Schoen-Phelan, 2026e; Schoen-Phelan, 2026f).
 
 If multiple priority levels are created, conflict resolution is used to select the highest priority. If none are created, the system defaults to Low.
 
@@ -94,7 +94,7 @@ The reasoning goal is to produce an incident priority, target response time, req
 
 ### 2.4 Pathfinding Formulation
 
-The pathfinding problem is modelled as a search problem over a weighted road graph. Each location in the network represents a state, while travelling along a road to an adjacent location represents an action.
+The pathfinding problem is modelled as a search problem over a weighted road graph. Each location in the network represents a state, while travelling along a road to an adjacent location represents an action (Schoen-Phelan, 2026a).
 
 - **Initial state:** The current location of an emergency responder.
 - **State space:** All locations represented as nodes in the road graph.
@@ -103,13 +103,13 @@ The pathfinding problem is modelled as a search problem over a weighted road gra
 - **Goal state:** The location of the incident that the responder needs to reach.
 - **Path cost:** The accumulated estimated travel time, in minutes, across all roads travelled.
 
-The objective is to find a route from the responder's starting location to the incident location that minimises the total estimated travel time. Dijkstra's algorithm and A* search are used to solve this problem. Dijkstra explores routes based on their accumulated cost, while A* also considers a heuristic estimate of the remaining travel time to the destination.
+The objective is to find a route from the responder's starting location to the incident location that minimises the total estimated travel time. Dijkstra's algorithm and A* search are used to solve this problem. Dijkstra explores routes based on their accumulated cost, while A* also considers a heuristic estimate of the remaining travel time to the destination (Russell and Norvig, 2021; Schoen-Phelan, 2026c).
 
 The resulting shortest travel times are stored in a responder-to-incident travel-time matrix and passed to the CSP dispatch component to support resource allocation decisions.
 
 ### 2.5 Constraint Optimisation Formulation
 
-The dispatch problem is formulated as a constraint optimisation problem. The initial state is an empty assignment, and each subsequent state contains decisions for a subset of the inferred resource requirements. An action assigns an eligible, unused responder to an unassigned requirement or records it as unmet (`None`). The transition adds that decision to the partial assignment. A goal state contains a decision for every requirement and satisfies the hard constraints. Rather than accepting the first feasible goal, the solver selects the assignment that minimises unmet requirements in descending priority order, followed by priority-weighted travel time (Section 6.5).
+The dispatch problem is formulated as a constraint optimisation problem (Schoen-Phelan, 2026k). The initial state is an empty assignment, and each subsequent state contains decisions for a subset of the inferred resource requirements. An action assigns an eligible, unused responder to an unassigned requirement or records it as unmet (`None`). The transition adds that decision to the partial assignment. A goal state contains a decision for every requirement and satisfies the hard constraints. Rather than accepting the first feasible goal, the solver selects the assignment that minimises unmet requirements in descending priority order, followed by priority-weighted travel time (Section 6.5).
 
 ### 2.6 Hard Constraints and Optimisation Objectives
 
@@ -128,7 +128,7 @@ The dispatch problem is formulated as a constraint optimisation problem. The ini
 
 ### 3.1 Architecture Overview
 
-The system follows a modular architecture in which independently developed AI components communicate through a central integration pipeline. This separates knowledge representation, search and constraint optimisation while allowing their outputs to contribute to a single emergency response decision.
+The system follows a modular architecture in which independently developed AI components communicate through a central integration pipeline. This separates knowledge representation, search and constraint optimisation while allowing their outputs to contribute to a single emergency response decision (Schoen-Phelan, 2026h).
 
 The `run_pipeline()` function coordinates component execution, ensuring that each stage receives the required information before producing outputs for subsequent stages.
 
@@ -179,7 +179,7 @@ Consistent identifiers and capability names allow independently developed module
 
 ### 3.4 Technologies and Repository Structure
 
-Python is used throughout the system, with JSON providing structured scenario data. Streamlit supports the interactive dashboard, Pandas presents tabular results, and Folium with streamlit-folium provides geographical visualisation. Matplotlib supports evaluation charts, while pytest enables automated testing.
+Python is used throughout the system, with JSON providing structured scenario data. Streamlit supports the interactive dashboard (Streamlit, n.d.), Pandas presents tabular results (pandas, n.d.), and Folium with streamlit-folium provides geographical visualisation (Folium, n.d.; streamlit-folium, n.d.). Matplotlib supports evaluation charts (Matplotlib, n.d.), while pytest enables automated testing (pytest, n.d.).
 
 The repository separates implementation files in `src/`, scenario data in `data/scenarios/`, automated tests in `tests/`, documentation in `docs/` and visual outputs in `assets/`.
 
@@ -195,13 +195,13 @@ Installation requirements and execution instructions are provided in the [README
 
 The Knowledge Representation and Reasoning (KRR) section decides the severity of an incident and what capabilities a responder needs for each emergency. I chose a symbolic method as the emergency dispatch system contains relationships between symptoms, hazards, priorities and resource requirements.
 
-This method uses concepts that were covered in the Knowledge Driven AI module, such as expert systems, propositional logic, ontologies and forward chaining. Splitting domain knowledge from the inference engine lets rules be extended without changing the reasoning mechanism. It also helps decisions to be clearer and easier to explain.
+This method uses concepts that were covered in the Knowledge Driven AI module, such as expert systems, propositional logic, ontologies and forward chaining (Schoen-Phelan, 2026e; Schoen-Phelan, 2026f). Splitting domain knowledge from the inference engine lets rules be extended without changing the reasoning mechanism. It also helps decisions to be clearer and easier to explain.
 
 ### 4.2 Domain Ontology and Knowledge Graph
 
 I created the domain vocabulary in ontology.py, which focuses on incident types, symptoms, hazards, priorities and responder capabilities.
 
-The knowledge graph in knowledge.py shows relationships using subject-predicate-object triples. Some examples of this are;
+The knowledge graph in knowledge.py shows relationships using subject-predicate-object triples (Schoen-Phelan, 2026f). Some examples of this are;
 - `("als_ambulance", "subClassOf", "bls_ambulance")`
 - `("bls_ambulance", "provides", "bls")`
 - `("als_ambulance", "provides", "als")`
@@ -260,7 +260,7 @@ Intermediate facts let multiple rules improve on each other. Numerical guards su
 
 ### 4.5 Forward-Chaining Inference Mechanism
 
-My inference engine uses forward chaining, a data-driven reasoning method. Rule conditions are paired against facts that already exist, variable have been binded to matching values and guards are evaluated.
+My inference engine uses forward chaining, a data-driven reasoning method (Schoen-Phelan, 2026e; Schoen-Phelan, 2026j). Rule conditions are paired against facts that already exist, variable have been binded to matching values and guards are evaluated.
 
 When all conditions have been met, the rule’s conclusions are put into the working memory. Newly found facts can create more rules in later rounds. The process stops at a fixed point when no more facts can be found.
 
@@ -316,7 +316,7 @@ Multiple requirements are merged. When both ALS and BLS are inferred for the fir
 
 The inference engine keeps track of the rules and facts that are used to derive conclusions. Methods such as explain_priority() and explain_requirement() give explanations for different decisions.
 
-The logic_checks.py file also adds truth table entailment checks for certain derivations.
+The logic_checks.py file also adds truth table entailment checks for certain derivations (Schoen-Phelan, 2026e; Schoen-Phelan, 2026j).
 
 Reasoning explanations show why an incident received priority or needs a capability. Dispatch explanations show why a certain vehicle was chosen based on capability, availability or reachability.
 
@@ -370,11 +370,11 @@ Dijkstra's algorithm was implemented in `src/pathfinding.py`. It calculates the 
 
 The algorithm maintains the shortest known distance to each node and updates these distances when a cheaper route is discovered through a neighbouring node. Once the destination is reached, the route is reconstructed using the recorded predecessor nodes.
 
-Dijkstra's algorithm was used as the baseline for evaluating the performance of A*. It guarantees an optimal shortest path when all edge weights are non-negative, which is the case in the implemented road network.
+Dijkstra's algorithm was used as the baseline for evaluating the performance of A*. It guarantees an optimal shortest path when all edge weights are non-negative, which is the case in the implemented road network (Russell and Norvig, 2021; Schoen-Phelan, 2026b).
 
 ### 5.4 A* Heuristic Design
 
-The A* algorithm uses a heuristic function to estimate the remaining travel time from the current location to the destination. The heuristic is calculated using the Haversine formula, which estimates the straight-line geographical distance between two coordinates.
+The A* algorithm uses a heuristic function to estimate the remaining travel time from the current location to the destination (Schoen-Phelan, 2026c). The heuristic is calculated using the Haversine formula, which estimates the straight-line geographical distance between two coordinates.
 
 The heuristic is defined as:
 
@@ -387,11 +387,11 @@ Where:
 - \(v_{\max}\) is the assumed maximum speed of 60 km/h.
 - The result is converted into minutes to match the travel-time weights used by the graph.
 
-The heuristic is admissible because straight-line distance cannot exceed the distance travelled along the road network. Using a maximum assumed speed of 60 km/h also ensures that the estimated travel time does not exceed the actual travel time represented by the road connections in the sample network.
+The heuristic is admissible because straight-line distance cannot exceed the distance travelled along the road network (Schoen-Phelan, 2026c). Using a maximum assumed speed of 60 km/h also ensures that the estimated travel time does not exceed the actual travel time represented by the road connections in the sample network.
 
 The heuristic is also consistent for the current sample network, as the estimated travel time between connected locations does not exceed the corresponding edge travel time. This was verified against all ten road connections in the sample network.
 
-When geographical coordinates are unavailable, the implementation returns a heuristic value of zero. This allows A* to continue operating without geographical estimates, effectively behaving like Dijkstra's algorithm for those estimates.
+When geographical coordinates are unavailable, the implementation returns a heuristic value of zero. This allows A* to continue operating without geographical estimates, effectively behaving like Dijkstra's algorithm for those estimates (Schoen-Phelan, 2026c).
 
 ### 5.5 Travel Time Matrix
 
@@ -485,13 +485,13 @@ Future improvements could include expanding the road network, incorporating real
 
 ### 6.1 Overview and Design Justification
 
-Dispatch is implemented in [`src/csp.py`](../src/csp.py) and exposed through [`src/dispatch.py`](../src/dispatch.py). Selecting the nearest responder independently for each requirement can reserve a specialist vehicle for a general task and leave another requirement unmet. Constraint optimisation instead considers the combined allocation. The implementation applies the CSP concepts covered in lab 5, including backtracking, Minimum Remaining Values (MRV) and forward checking, adapted to permit shortages and optimise feasible assignments.
+Dispatch is implemented in [`src/csp.py`](../src/csp.py) and exposed through [`src/dispatch.py`](../src/dispatch.py). Selecting the nearest responder independently for each requirement can reserve a specialist vehicle for a general task and leave another requirement unmet. Constraint optimisation instead considers the combined allocation. The implementation applies the CSP concepts covered in lab 5, including backtracking, Minimum Remaining Values (MRV) and forward checking, adapted to permit shortages and optimise feasible assignments (Schoen-Phelan, 2026d).
 
 ### 6.2 Formal CSP Representation
 
 #### Variables
 
-The CSP is represented by $(X,D,C)$: variables, domains and constraints. Each variable $x_j \in X$ represents one inferred resource requirement, not an entire incident. For example, `Incident 1:bls#1` represents the first Basic Life Support (BLS) requirement at Incident 1. Multiple slots allow one incident to require several responders.
+The CSP is represented by $(X,D,C)$: variables, domains and constraints (Russell and Norvig, 2021; Schoen-Phelan, 2026d). Each variable $x_j \in X$ represents one inferred resource requirement, not an entire incident. For example, `Incident 1:bls#1` represents the first Basic Life Support (BLS) requirement at Incident 1. Multiple slots allow one incident to require several responders.
 
 #### Domains
 
@@ -517,7 +517,7 @@ Every real assignment must satisfy availability, capability and reachability. Fo
 
 #### Optimisation Preferences
 
-Among feasible assignments, higher-priority unmet requirements are minimised before lower-priority ones. Travel cost breaks ties between assignments with identical unmet counts. This distinction prevents a short journey from being preferred at the expense of a higher-priority requirement.
+Constraint optimisation distinguishes hard constraints from preferences (Schoen-Phelan, 2026k). Among feasible assignments, higher-priority unmet requirements are minimised before lower-priority ones. Travel cost breaks ties between assignments with identical unmet counts. This distinction prevents a short journey from being preferred at the expense of a higher-priority requirement.
 
 ### 6.3 Knowledge Base and Ontology Integration
 
@@ -527,15 +527,15 @@ The knowledge base supplies incident assessments containing inferred priorities 
 
 #### Basic Backtracking
 
-The recursive solver starts with an empty assignment, selects the first unassigned variable, tries consistent domain values and undoes each decision after exploring its descendants. Every complete feasible assignment is scored, retaining the best one. It does not stop at the first feasible solution.
+The recursive solver starts with an empty assignment, selects the first unassigned variable, tries consistent domain values and undoes each decision after exploring its descendants (Schoen-Phelan, 2026d). Every complete feasible assignment is scored, retaining the best one. It does not stop at the first feasible solution.
 
 #### Minimum Remaining Values (MRV)
 
-MRV selects the unassigned variable with the fewest currently consistent real responders. `None` is excluded from this count because it does not provide service. Ties are broken by higher incident priority, then role identifier. This prioritises constrained requirements, such as a specialist role with only one eligible vehicle.
+MRV selects the unassigned variable with the fewest currently consistent real responders, adapting the minimum remaining values heuristic to the dispatch problem (Schoen-Phelan, 2026d). `None` is excluded from this count because it does not provide service. Ties are broken by higher incident priority, then role identifier. This prioritises constrained requirements, such as a specialist role with only one eligible vehicle.
 
 #### Forward Checking
 
-After assigning a real responder, forward checking copies the domains and removes that responder from all remaining unassigned domains. Copying prevents changes from leaking into other search branches. The `None` option means domains do not become empty solely because real responders run out. Forward checking filters redundant candidate values but does not independently prune additional recursive states in the measured scenarios.
+After assigning a real responder, forward checking copies the domains and removes that responder from all remaining unassigned domains. This applies the domain-filtering principle of forward checking (Schoen-Phelan, 2026d). Copying prevents changes from leaking into other search branches. The `None` option means domains do not become empty solely because real responders run out. Forward checking filters redundant candidate values but does not independently prune additional recursive states in the measured scenarios.
 
 #### Greedy Baseline
 
@@ -573,7 +573,7 @@ For example, consider two possible allocation scores:
 
 Assignment A is preferred because it satisfies every resource requirement, even though its weighted travel time is higher. Assignment B leaves one Medium priority requirement unmet.
 
-Python's built-in tuple comparison supports this optimisation directly, without requiring an arbitrary penalty value for unmet requirements.
+Python's built-in tuple comparison supports this optimisation directly, without requiring an arbitrary penalty value for unmet requirements (Python Software Foundation, n.d.).
 
 Coverage is measured per resource requirement rather than per fully served incident. Simulated response targets are evaluated separately and are not enforced as hard constraints or included directly in the optimisation objective.
 
@@ -594,14 +594,13 @@ Greedy assigns Ambulance 1 to Incident 1 because it's closer, leaving Incident 2
 
 ### 6.8 Computational Complexity
 
-With $n$ requirements and at most $m$ eligible real responders per requirement, the search tree has an upper bound of $O((m+1)^n)$ nodes, excluding the additional work at each node. The solver is exact for the defined static model because it explores every feasible complete assignment and retains the minimum score. MRV changes variable ordering and forward checking filters domains (neither removes the exponential worst case). Their overhead and observed search effort are evaluated in Section 9.6.
+With $n$ requirements and at most $m$ eligible real responders per requirement, the search tree has an upper bound of $O((m+1)^n)$ nodes, excluding the additional work at each node. The solver is exact for the defined static model because it explores every feasible complete assignment and retains the minimum score. MRV changes variable ordering and forward checking filters domains (neither removes the exponential worst case) (Schoen-Phelan, 2026d). The structure of constraints and the overlap between domains also affect search difficulty (Schoen-Phelan, 2026i). Their overhead and observed search effort are evaluated in Section 9.6.
 
 ---
 
 ## 7. Simulation and Scenarios
 
 **Contributor:** Nada Abassi ([@Nadaaa72](https://github.com/Nadaaa72))  
-**Suggested length:** 350–500 words total
 
 ### 7.1 Simulation Environment and Data Representation
 
@@ -650,7 +649,6 @@ Because of these helper functions, none of the other modules had to be changed t
 ## 8. System Integration and Dashboard
 
 **Contributor:** Hania Amear ([@HaniaAmear25](https://github.com/HaniaAmear25))  
-**Suggested length:** 350–500 words total
 
 ### 8.1 Integration Design
 
@@ -666,7 +664,7 @@ Invalid scenarios raise an error, while unavailable responders and insufficient 
 
 An interactive dashboard was developed in app.py using Streamlit, Pandas and Folium. Users can select six predefined scenarios, two routing algorithms and three dispatch approaches: CSP, basic backtracking and greedy.
 
-Four tabs present Dispatch, Reasoning, Routing and Comparison outputs. The interactive Folium map displays incident locations, responders, simulated road connections, selected routes and road closures over an OpenStreetMap background.
+Four tabs present Dispatch, Reasoning, Routing and Comparison outputs. The interactive Folium map displays incident locations, responders, simulated road connections, selected routes and road closures over an OpenStreetMap background (OpenStreetMap contributors, n.d.).
 
 ### 8.4 Decision Explanations and System Outputs
 
@@ -713,7 +711,6 @@ This demonstrates how simulation, knowledge representation, pathfinding, constra
 
 **Lead contributor:** Nada Abassi  
 **Supporting contributors:** All team members  
-**Suggested length:** 700–1,000 words total (excluding tables and charts)
 
 ### 9.1 Evaluation Objectives
 
@@ -1002,7 +999,6 @@ Overall the system did what we set out to do. All the components work together, 
 ## 10. Limitations and Future Improvements
 
 **Contributors:** All team members  
-**Suggested length:** 250–400 words total
 
 ### 10.1 Knowledge Representation Limitations
 
@@ -1012,7 +1008,7 @@ The knowledge base uses simplified rules and assumptions instead of official eme
 
 The system also only has access to the knowledge provided in its rules, meaning it cannot reason for situations that it have not been outlined in the rules. In the rules, only medical emergencies, fires and road collisions are supported, so anything outside of that will not be accounted for. 
 
-I believe I could improve in the future by creating a bigger knowledge base to work with more emergency types, as well as using real emergency response data found online to improve the rules. I believe I could also add a way to handle uncertain or incomplete incident information in the future as well.
+I believe I could improve in the future by creating a bigger knowledge base to work with more emergency types, as well as using real emergency response data found online to improve the rules. I believe I could also add a way to handle uncertain or incomplete incident information in the future as well (Schoen-Phelan, 2026g).
 
 ### 10.2 Pathfinding Limitations
 
@@ -1063,7 +1059,7 @@ Future improvements could include automatic simulation updates, real-world road 
 ## 11. Conclusion
 
 **Contributors:** All team members (suggested coordinator: Lea)  
-**Suggested length:** 150–250 words total
+**Suggested length:** 150-250 words total
 
 <!-- Summarise what was actually achieved, how knowledge-driven AI components work together, key verified findings and whether the revised MVP was met. Do not introduce new results or promise unimplemented features. -->
 
@@ -1072,7 +1068,6 @@ Future improvements could include automatic simulation updates, real-world road 
 ## 12. Individual Contributions
 
 **Contributors:** All team members  
-**Suggested length:** 100–150 words total, approximately 20–30 words per member
 
 | Team Member | Primary Responsibility | Completed Contributions |
 | :--- | :--- | :--- |
@@ -1082,30 +1077,46 @@ Future improvements could include automatic simulation updates, real-world road 
 | Nada Abassi | Simulation & Evaluation | Built the simulation module, six scenarios and the seeded random generator. Wrote the evaluation (routing, shortages, road closures, CSP vs greedy) and 85 tests. Wrote report Section 7 and most of Section 9 |
 | Hania Amear | System Integration, Testing & Dashboard Development |Designed and implemented the central integration pipeline connecting simulation, knowledge-based reasoning, pathfinding and CSP dispatch. Established consistent component interfaces, validated scenario inputs and developed end-to-end regression tests covering all six scenarios. Implemented algorithm comparisons, reasoning explanations, response-target indicators and interactive Folium route visualisations within the Streamlit dashboard. Contributed to system architecture, technical documentation and integration validation. |
 
-<!-- State actual completed work, important source/test files and integration contributions. Keep the contribution statement consistent with README. The individual 500–750 word reflection is a separate submission, not this section. -->
-
 ---
 
 ## 13. References
 
-**Contributors:** All team members  
-**Suggested length:** No word target; include only relevant sources actually used.
+### Academic Literature
 
-- Streamlit (n.d.) *Streamlit Documentation*. Available at: https://docs.streamlit.io/
+- Butsingkorn, T., Apichottanakul, A. and Arunyanart, S. (2026) 'An integrated machine learning method for enhancing emergency response planning', *Decision Analytics Journal*, 19, article 100714. Available at: https://doi.org/10.1016/j.dajour.2026.100714
+- Kalogiannidis, S., Spinthiropoulos, K., Chatzitheodoridis, F., Parris, D. and Valsamopoulos, A. (2026) 'Machine learning applications in emergency resource allocation in Europe: A systematic review and future research agenda', *Machine Learning and Knowledge Extraction*, 8, article 182. Available at: https://doi.org/10.3390/make8070182
+- Russell, S. J. and Norvig, P. (2021) *Artificial Intelligence: A Modern Approach*. 4th edn. Pearson. Available at: https://aima.cs.berkeley.edu/
+
+### TU Dublin Teaching Materials
+
+- Schoen-Phelan, B. (2026a) *Knowledge-driven AI: Topic 1: Foundations of AI and Problem Solving*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026b) *Knowledge-driven AI: Topic 2: Uninformed Search*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026c) *Knowledge-driven AI: Topic 3: Informed Search and Heuristics*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026d) *Knowledge-driven AI: Topic 5: Constraint Satisfaction Problems*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026e) *Knowledge-driven AI: Topic 7: Knowledge Representation (Logic)*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026f) *Knowledge-driven AI: Topic 8: Knowledge Graphs and Expert Systems*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026g) *Knowledge-driven AI: Topic 9: Reasoning under Uncertainty*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026h) *Knowledge-driven AI: Topic 10: Planning and Integration*. AINL3001 lecture slides. Technological University Dublin.
+- Schoen-Phelan, B. (2026i) *CSP Structure Example*. AINL3001 supplementary teaching material. Technological University Dublin.
+- Schoen-Phelan, B. (2026j) *Student Exercises: Knowledge Representation and Logic*. AINL3001 tutorial material. Technological University Dublin.
+- Schoen-Phelan, B. (2026k) *University Timetabling CSP Example*. AINL3001 teaching exercise. Technological University Dublin.
+
+### Software and Framework Documentation
+
 - Folium (n.d.) *Folium Documentation*. Available at: https://python-visualization.github.io/folium/latest/
-- Pandas (n.d.) *Pandas Documentation*. Available at: https://pandas.pydata.org/docs/
+- Matplotlib (n.d.) *Matplotlib Documentation*. Available at: https://matplotlib.org/stable/
+- OpenStreetMap contributors (n.d.) *Copyright and Licence*. Available at: https://www.openstreetmap.org/copyright
+- pandas (n.d.) *pandas Documentation*. Available at: https://pandas.pydata.org/docs/
 - pytest (n.d.) *pytest Documentation*. Available at: https://docs.pytest.org/
+- Python Software Foundation (n.d.) *The Python Language Reference: Expressions, Comparisons*. Available at: https://docs.python.org/3/reference/expressions.html#comparisons
+- Streamlit (n.d.) *Streamlit Documentation*. Available at: https://docs.streamlit.io/
 - streamlit-folium (n.d.) *Streamlit-Folium Component*. Available at: https://github.com/randyzwitch/streamlit-folium
-<!-- Use one consistent academic reference style. Cite the module lectures/labs, AIMA textbook, relevant algorithm literature and software documentation where used. Link sources and acknowledge any adapted code, data or diagrams. Verify bibliographic details. -->
 
 ---
 
 ## 14. Academic Integrity and AI Acknowledgement
 
 **Contributors:** All team members  
-**Suggested length:** 100–150 words total (expand if needed for accurate disclosure)
-
-<!-- Each member should identify the AI tools actually used and what they assisted with. Do not assume everyone used the same tools. Acknowledge external sources appropriately. -->
 
 | Team Member | AI Tools Used (if any) | Nature of Assistance |
 | :--- | :--- | :--- |
@@ -1114,5 +1125,3 @@ Future improvements could include automatic simulation updates, real-world road 
 | Richard Taiwo | ChatGPT | AI was used as a support tool to help plan the reasoning approach, assist with code development and formatting, identify and resolve errors, and improve the structure and wording of the report. |
 | Nada Abassi | Claude (Anthropic) | Helped me plan my approach, organise my report sections and understand concepts I wasn't sure about. I also used it as support when writing simulation.py and evaluation.py. I made the decisions about what to build, and I reviewed and tested everything against my teammates' code. |
 | Hania Amear | To be completed | To be completed |
-
-<!-- Confirm that each member has reviewed and understands their work. All students remain responsible for their code, written material, design decisions and explanations during the demonstration. Remove draft prompts and placeholders once complete. -->
