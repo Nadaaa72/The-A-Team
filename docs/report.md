@@ -729,15 +729,16 @@ Overall, the evaluation shows that both algorithms calculate equivalent shortest
 
 The knowledge representation and reasoning section was evaluated with different emergency scenarios to see whether the system could correctly identify incident priorities and resource requirements. The test goes over medical emergencies, fires and road collisions all at different levels of severity.
 
-Test scenario	Expected priority	   Actual priority	      Expected resource count	        Result
-Cardiac arrest	Critical	           Critical	                         1	                    Pass
-Minor injury	Low	                   Low	                             1	                    Pass
-Chest pain	    High	               High	                             1	                    Pass
-High-rise fire	Critical	           Critical	                         5	                    Pass
-Collision with entrapment and fuel leak	Critical	Critical	         4	                    Pass
-Collision without injuries	Low	       Low	                             0	                    Pass
-Blocked road	Medium	               Medium	                         0	                    Pass
-Mass casualty incident	Critical	   Critical	                         5	                    Pass
+| Test scenario | Expected priority | Actual priority | Expected resource count | Result |
+|---|---|---|---:|---|
+| Cardiac arrest | Critical | Critical | 1 | Pass |
+| Minor injury | Low | Low | 1 | Pass |
+| Chest pain | High | High | 1 | Pass |
+| High-rise fire | Critical | Critical | 5 | Pass |
+| Collision with entrapment and fuel leak | Critical | Critical | 4 | Pass |
+| Collision without injuries | Low | Low | 0 | Pass |
+| Blocked road | Medium | Medium | 0 | Pass |
+| Mass casualty incident | Critical | Critical | 5 | Pass |
 
 All 24 tests passed, showing that the reasoning component behaved as expected across the tested scenarios. However, these results only confirm correctness within the implemented simulation rules and do not guarantee accuracy in real-world emergency situations.
 
