@@ -122,8 +122,6 @@ The revised scope enabled the team to concentrate on the technical implementatio
 
 ### 2.1 Formal Problem Definition
 
-### 2.1 Problem Definition
-
 The problem is to find emergency responders that are best for that scenario for multiple incidents while considering incident severity, resource requirements, vehicle availability and travel times.
 
 The system consists of the following sets:
