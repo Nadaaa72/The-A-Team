@@ -52,19 +52,67 @@ Emergency resource allocation requires the coordination of limited responders un
 
 ### 1.2 Project Aim and Objectives
 
-<!-- State the central aim and measurable objectives: infer priorities and requirements, calculate routes, allocate eligible responders and explain decisions. -->
+The aim of this project is to develop an intelligent and explainable emergency response simulation that integrates knowledge representation and reasoning, heuristic search, and constraint satisfaction to support effective emergency resource allocation.
+
+The main objectives of the project are to:
+
+- Develop a rule-based knowledge system that infers incident priorities, response time targets and resource requirements from reported incident information.
+- Implement A* and Dijkstra's algorithms to calculate shortest travel times between emergency responders and incident locations.
+- Develop a constraint satisfaction approach that allocates responders according to resource capabilities, availability, reachability and incident priority.
+- Evaluate the effectiveness and limitations of the selected AI techniques through predefined and randomly generated emergency scenarios.
+- Integrate all AI components into a unified system with an interactive dashboard that visualises results and explains the reasoning behind allocation decisions.
 
 ### 1.3 Project Scope and Minimum Viable Product
 
-<!-- Describe the final educational simulation, supported incident types, synthetic data and simplified road network. Identify excluded features such as live traffic and operational emergency advice. Distinguish scenario recalculation from continuous dynamic replanning. -->
+The project focuses on emergency resource allocation within a simplified Dublin road network using synthetic incident and responder data. The system supports three main emergency categories: medical emergencies, fires and road traffic collisions.
+
+The minimum viable product (MVP) consists of:
+
+- An ontology and rule-based knowledge system for incident assessment.
+- A weighted road network with A* and Dijkstra's pathfinding algorithms.
+- A CSP-based resource allocation system with basic backtracking and greedy allocation as comparison approaches.
+- Six predefined emergency scenarios covering normal operations, resource shortages, specialist requirements, road closures, competing resources and knowledge-intensive emergencies.
+- A random scenario generator for broader system evaluation.
+- A central integration pipeline and interactive Streamlit dashboard.
+- Automated testing and comparative evaluation of the AI components.
+
+The project is intended as an educational simulation rather than a production-ready emergency response system. Real-time traffic data, live emergency monitoring, continuous dynamic replanning and integration with existing emergency services are outside the current scope.
+
+Road closures and changes in resource availability are instead represented through simulated scenarios, allowing the system to demonstrate how different conditions affect routing and allocation decisions.
 
 ### 1.4 Justification of AI Techniques
 
-<!-- Briefly explain why symbolic reasoning, informed search and constraint optimisation are appropriate and how they complement one another. Leave algorithm details to Sections 4-6. -->
+Emergency resource allocation involves multiple interconnected decisions that cannot be effectively addressed through a single AI technique. Three complementary approaches were therefore selected.
+
+**Knowledge Representation and Reasoning**
+
+Emergency reports contain information that must be interpreted before resources can be allocated. An ontology represents relationships between incident types, responder classes and capabilities, while rule-based forward chaining derives incident priorities, response time targets and resource requirements. This approach supports explainability by allowing decisions to be traced back to the facts and rules that produced them.
+
+**Search and Pathfinding**
+
+Emergency responders must reach incident locations efficiently while accounting for the structure and accessibility of the road network. Dijkstra's algorithm provides a reliable shortest-path baseline, while A* uses heuristic information to guide its search towards the destination. Comparing these algorithms allows the project to investigate the relationship between search efficiency, computational overhead and network size.
+
+**Constraint Satisfaction and Optimisation**
+
+Allocating the nearest available responder does not necessarily produce the best overall allocation when multiple incidents compete for limited or specialised resources. A CSP-based approach considers resource requirements collectively while enforcing capability, availability, reachability and unique assignment constraints.
+
+Backtracking, Minimum Remaining Values (MRV) and forward checking are used to explore valid allocations. A priority-aware optimisation objective minimises unmet requirements before minimising weighted travel time. Greedy allocation and basic backtracking provide comparison approaches for evaluating the benefits and limitations of the CSP techniques.
+
+Together, these three AI techniques address the central decisions of the system: determining what resources are required, calculating how quickly responders can reach incidents, and deciding how available resources should be allocated.
 
 ### 1.5 Response to Proposal Feedback
 
-<!-- Use Bianca's exact feedback from Brightspace to create a concise table: concern | change made | implementation evidence or report section. Address scope, depth of knowledge representation, justification for CSP and technical integration responsibilities. Do not invent quotations or claim unverified changes. Link the original and revised proposal if available. -->
+Following feedback on the initial project proposal, the team refined the project scope to prioritise the depth, justification and integration of the core AI techniques. Rather than attempting to develop a comprehensive emergency management platform, the project focused on a functional and technically justified minimum viable product.
+
+| Feedback Area | Changes Implemented |
+| :--- | :--- |
+| Project scope was overly ambitious | Reduced the scope to a manageable emergency response simulation, with live monitoring and continuous dynamic replanning identified as future improvements. |
+| Greater depth in knowledge representation and reasoning | Developed ontology-based capability inheritance, multi-stage forward chaining, priority conflict resolution and backward proof tracing. A knowledge-intensive scenario was introduced to demonstrate more complex inference. |
+| Stronger justification for constraint satisfaction | Introduced competing resource and specialist requirement scenarios to demonstrate why greedy allocation can produce suboptimal results, even within a relatively small problem. |
+| Integration of AI techniques | Implemented a central integration pipeline that connects incident assessment, travel-time calculation and resource allocation through consistent component interfaces. |
+| Greater emphasis on core AI functionality | Designed the dashboard primarily as a tool for demonstrating and explaining AI decisions rather than treating visualisation as the main project objective. |
+
+The revised scope enabled the team to concentrate on the technical implementation and evaluation of the selected AI techniques. The resulting system demonstrates how symbolic reasoning, search and constraint satisfaction can work together to solve a practical resource allocation problem within a controlled simulation environment.
 
 ---
 
@@ -201,7 +249,7 @@ This method uses concepts that were covered in the Knowledge Driven AI module, s
 
 I created the domain vocabulary in ontology.py, which focuses on incident types, symptoms, hazards, priorities and responder capabilities.
 
-The knowledge graph in knowledge.py shows relationships using subject-predicate-object triples (Schoen-Phelan, 2026f). Some examples of this are;
+The knowledge graph in knowledge_graph.py shows relationships using subject-predicate-object triples (Schoen-Phelan, 2026f). Some examples of this are;
 - `("als_ambulance", "subClassOf", "bls_ambulance")`
 - `("bls_ambulance", "provides", "bls")`
 - `("als_ambulance", "provides", "als")`
@@ -951,7 +999,7 @@ All six scenarios executed successfully, with results consistent with the scenar
 
 Manual dashboard testing also confirmed correct route visualisation, road closure highlighting and updated travel times.
 
-Following the integration of the latest team changes, all 157 automated tests passed in 10.76 seconds, confirming successful component integration. Further automated testing details are provided in Section 9.9.
+Following the integration of the final team changes, all 167 automated tests passed with no failures, confirming successful component integration. Further automated testing details are provided in Section 9.9.
 
 ### 9.9 Automated Test Suite
 
@@ -1124,4 +1172,4 @@ Future improvements could include automatic simulation updates, real-world road 
 | Monike Ozeias Santos | ChatGPT | Used as a support tool for explaining programming concepts, troubleshooting errors, debugging assistance, understanding testing and integration issues, and reviewing documentation. The implementation of the pathfinding algorithms, graph, travel-time matrix and tests was carried out by me. |
 | Richard Taiwo | ChatGPT | AI was used as a support tool to help plan the reasoning approach, assist with code development and formatting, identify and resolve errors, and improve the structure and wording of the report. |
 | Nada Abassi | Claude (Anthropic) | Helped me plan my approach, organise my report sections and understand concepts I wasn't sure about. I also used it as support when writing simulation.py and evaluation.py. I made the decisions about what to build, and I reviewed and tested everything against my teammates' code. |
-| Hania Amear | To be completed | To be completed |
+| Hania Amear | Used to support integration planning, code development, debugging, testing, improve structure of report. I made decisions regarding the integration architecture, dashboard design and functionality, and reviewed, adapted and tested the implementation to ensure compatibility with my teammates' components. |
